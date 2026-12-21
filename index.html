@@ -83,7 +83,7 @@ textarea{min-height:90px}
 #cam .ctl .zl{color:#fff;font-size:15px;font-weight:700;min-width:48px;text-align:center}
 #cam .wrapv{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none}
 #cam .wrapv video{width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
-#cam .rulerprev{position:absolute;left:12px;bottom:12px;color:#fff;font-size:12px;background:#0008;padding:4px 6px;border-radius:6px;pointer-events:none}
+#cam .rulerprev{display:none;position:absolute;right:8px;top:8px;color:#fff;font-size:12px;background:#0008;padding:4px 6px;border-radius:6px;pointer-events:none}
 #cam .calib{position:absolute;inset:0;pointer-events:none}
 .sheet td,.sheet th{border-bottom:1px solid var(--line);padding:6px 4px;font-size:14px;vertical-align:middle}
 .sheet{width:100%;border-collapse:collapse}.sheet th{font-size:12px;color:var(--sub);text-align:left}
@@ -176,7 +176,7 @@ for (const [name, lab, watt, shape, led, lw] of ADD_FX) {
 /* 階の並び：地下（深い順）→地上（低い順）→屋上→PH→屋外。古い記録の 6F〜15F も数字の順に並ぶ */
 const floorIdx = f => { let m; f = String(f || ""); if ((m = f.match(/^B(\d+)$/))) return 100 - +m[1]; if ((m = f.match(/^(\d+)F$/))) return 100 + +m[1]; return {RF: 300, PH: 301, OUT: 302}[f] ?? 400; };
 /* 図面のある施設の略図（部屋の並びと位置だけ。台数・型番は入れない）。予定データに略図があればそちらを使う */
-const LAYOUTS = {"F11": {"w": 1000, "h": 559, "rooms": [{"name": "遊戯室", "floor": "1F", "rects": [[0, 0, 361, 511]]}, {"name": "作業室", "floor": "1F", "rects": [[430, 0, 155, 254], [361, 0, 70, 147]]}, {"name": "遊具室", "floor": "1F", "rects": [[361, 147, 70, 107]]}, {"name": "図書室", "floor": "1F", "rects": [[586, 0, 155, 254]]}, {"name": "児童クラブ", "floor": "1F", "rects": [[741, 0, 147, 254]]}, {"name": "男子便所", "floor": "1F", "rects": [[888, 7, 87, 123]]}, {"name": "廊下（便所前）", "floor": "1F", "rects": [[888, 131, 42, 123]]}, {"name": "女子便所", "floor": "1F", "rects": [[929, 131, 45, 123]]}, {"name": "シャワー室", "floor": "1F", "rects": [[939, 254, 35, 54]]}, {"name": "ホール（西側）", "floor": "1F", "rects": [[366, 254, 321, 161]]}, {"name": "ホール（東側・廊下）", "floor": "1F", "rects": [[687, 254, 252, 128], [939, 307, 35, 75], [687, 382, 75, 128]]}, {"name": "事務室", "floor": "1F", "rects": [[762, 382, 212, 128]]}, {"name": "倉庫", "floor": "1F", "rects": [[366, 414, 203, 96]]}, {"name": "玄関", "floor": "1F", "rects": [[570, 414, 118, 96]]}, {"name": "ポーチ（外壁）", "floor": "OUT", "rects": [[570, 511, 182, 48]]}, {"name": "東側外壁", "floor": "OUT", "rects": [[974, 7, 26, 503]]}], "note": "1階電灯設備配線図（E-2）の写真から部屋の位置を写した略図です。寸法は正確ではありません。"}, "F13": {"w": 1000, "h": 1623, "rooms": [{"name": "保健指導室・リハビリ室", "floor": "1F", "rects": [[322, 0, 664, 384]]}, {"name": "ポーチ", "floor": "1F", "rects": [[0, 384, 247, 219]]}, {"name": "玄関", "floor": "1F", "rects": [[247, 384, 192, 219]]}, {"name": "前室", "floor": "1F", "rects": [[438, 384, 110, 62]]}, {"name": "ホール・待合室", "floor": "1F", "rects": [[548, 384, 116, 62], [438, 445, 226, 1014]]}, {"name": "事務室", "floor": "1F", "rects": [[7, 603, 432, 274]]}, {"name": "湯沸室", "floor": "1F", "rects": [[7, 877, 96, 212]]}, {"name": "書庫", "floor": "1F", "rects": [[103, 877, 137, 212]]}, {"name": "備品庫", "floor": "1F", "rects": [[240, 877, 199, 212]]}, {"name": "母子相談室", "floor": "1F", "rects": [[7, 1089, 432, 233]]}, {"name": "栄養指導室", "floor": "1F", "rects": [[7, 1322, 432, 301]]}, {"name": "資料室", "floor": "1F", "rects": [[438, 1459, 151, 164]]}, {"name": "身障者用便所（1か所目）", "floor": "1F", "rects": [[664, 418, 103, 158]]}, {"name": "男子便所", "floor": "1F", "rects": [[767, 418, 219, 158]]}, {"name": "身障者用便所（2か所目）", "floor": "1F", "rects": [[664, 575, 103, 144]]}, {"name": "女子便所", "floor": "1F", "rects": [[767, 575, 219, 144]]}, {"name": "検査室", "floor": "1F", "rects": [[664, 719, 322, 185]]}, {"name": "診察室", "floor": "1F", "rects": [[664, 904, 322, 205]]}, {"name": "視聴覚室・会議室", "floor": "1F", "rects": [[664, 1110, 336, 397]]}], "note": "1階電灯設備平面図（E-7 の写し）の写真から部屋の位置を写した略図です（縦長に回して描いています。図面の向きとは違います）。前室の位置は推定です。吹抜はホール・待合室に含めています。"}, "F12": {"w": 1000, "h": 455, "rooms": [{"name": "食堂", "floor": "1F", "rects": [[0, 0, 316, 136]]}, {"name": "ポーチ", "floor": "1F", "rects": [[316, 0, 136, 142]]}, {"name": "厨房", "floor": "1F", "rects": [[3, 139, 161, 129]]}, {"name": "食品庫", "floor": "1F", "rects": [[52, 268, 113, 52]]}, {"name": "談話室", "floor": "1F", "rects": [[168, 139, 149, 126]]}, {"name": "洗濯室", "floor": "1F", "rects": [[168, 265, 103, 55]]}, {"name": "玄関", "floor": "1F", "rects": [[316, 174, 136, 58]]}, {"name": "廊下", "floor": "1F", "rects": [[6, 320, 446, 42], [452, 142, 15, 313], [448, 273, 552, 36]]}, {"name": "浴室", "floor": "1F", "rects": [[0, 362, 113, 94]]}, {"name": "脱衣室", "floor": "1F", "rects": [[116, 362, 48, 94]]}, {"name": "便所（1か所目）", "floor": "1F", "rects": [[168, 362, 74, 94]]}, {"name": "身障者用便所", "floor": "1F", "rects": [[242, 362, 74, 42]]}, {"name": "便所（2か所目）", "floor": "1F", "rects": [[242, 404, 74, 52]]}, {"name": "リネン庫", "floor": "1F", "rects": [[320, 362, 71, 32]]}, {"name": "日常動作訓練室", "floor": "1F", "rects": [[320, 394, 132, 61], [391, 362, 61, 32]]}, {"name": "事務室", "floor": "1F", "rects": [[448, 131, 136, 142]]}, {"name": "管理人室", "floor": "1F", "rects": [[583, 131, 71, 142]]}, {"name": "倉庫", "floor": "1F", "rects": [[458, 308, 71, 132]]}, {"name": "介護者・寮母室（読み取り）", "floor": "1F", "rects": [[529, 308, 68, 132]]}, {"name": "相談室（読み取り）", "floor": "1F", "rects": [[600, 308, 71, 132]]}, {"name": "居室（1）", "floor": "1F", "rects": [[655, 131, 65, 87]]}, {"name": "居室（1）の便所", "floor": "1F", "rects": [[655, 218, 65, 55]]}, {"name": "居室（2）", "floor": "1F", "rects": [[719, 131, 65, 87]]}, {"name": "居室（2）の便所", "floor": "1F", "rects": [[719, 218, 65, 55]]}, {"name": "居室（3）", "floor": "1F", "rects": [[784, 131, 68, 87]]}, {"name": "居室（3）の便所", "floor": "1F", "rects": [[784, 218, 68, 55]]}, {"name": "居室（4）", "floor": "1F", "rects": [[851, 131, 68, 87]]}, {"name": "居室（4）の便所", "floor": "1F", "rects": [[851, 218, 68, 55]]}, {"name": "居室（5）", "floor": "1F", "rects": [[671, 366, 65, 74]]}, {"name": "居室（5）の便所", "floor": "1F", "rects": [[671, 308, 65, 58]]}, {"name": "居室（6）", "floor": "1F", "rects": [[735, 366, 71, 74]]}, {"name": "居室（6）の便所", "floor": "1F", "rects": [[735, 308, 71, 58]]}, {"name": "居室（7）", "floor": "1F", "rects": [[806, 366, 71, 74]]}, {"name": "居室（7）の便所", "floor": "1F", "rects": [[806, 308, 71, 58]]}, {"name": "居室（8）", "floor": "1F", "rects": [[877, 366, 65, 74]]}, {"name": "居室（8）の便所", "floor": "1F", "rects": [[877, 308, 65, 58]]}, {"name": "居室（9）", "floor": "1F", "rects": [[942, 366, 58, 74]]}, {"name": "居室（9）の便所", "floor": "1F", "rects": [[942, 308, 58, 58]]}, {"name": "（名称未確認の部屋）", "floor": "1F", "rects": [[919, 131, 68, 142]]}, {"name": "ホール", "floor": "1F", "rects": [[316, 232, 136, 87]]}], "note": "電灯設備平面図（E-9 の写し）の写真から部屋の位置を写した略図です。「読み取り」の部屋名と「名称未確認の部屋」は現地で確かめてください。"}, "F09": {"w": 1000, "h": 555, "rooms": [{"name": "管理室・収納", "floor": "1F", "rects": [[0, 0, 197, 438]]}, {"name": "待合所", "floor": "1F", "rects": [[197, 0, 511, 438]]}, {"name": "男子トイレ（1か所目）", "floor": "1F", "rects": [[708, 0, 292, 146]]}, {"name": "多目的トイレ", "floor": "1F", "rects": [[708, 146, 292, 146]]}, {"name": "女子トイレ", "floor": "1F", "rects": [[708, 292, 292, 146]]}, {"name": "外灯", "floor": "OUT", "rects": [[0, 467, 1000, 88]]}], "note": "図面の写真が部分的なため、部屋の並びだけを示した略図です。位置は目安です。"}};
+const LAYOUTS = {"F11": {"w": 1000, "h": 559, "rooms": [{"name": "遊戯室", "floor": "1F", "rects": [[0, 0, 361, 511]]}, {"name": "作業室", "floor": "1F", "rects": [[430, 0, 155, 254], [361, 0, 70, 147]]}, {"name": "遊具室", "floor": "1F", "rects": [[361, 147, 70, 107]]}, {"name": "図書室", "floor": "1F", "rects": [[586, 0, 155, 254]]}, {"name": "児童クラブ", "floor": "1F", "rects": [[741, 0, 147, 254]]}, {"name": "男子便所", "floor": "1F", "rects": [[888, 7, 87, 123]]}, {"name": "廊下（便所前）", "floor": "1F", "rects": [[888, 131, 42, 123]]}, {"name": "女子便所", "floor": "1F", "rects": [[929, 131, 45, 123]]}, {"name": "シャワー室", "floor": "1F", "rects": [[939, 254, 35, 54]]}, {"name": "ホール（西側）", "floor": "1F", "rects": [[366, 254, 321, 161]]}, {"name": "ホール（東側）", "floor": "1F", "rects": [[687, 254, 200, 128]]}, {"name": "廊下（東側）", "floor": "1F", "rects": [[888, 254, 51, 128], [939, 307, 35, 75]]}, {"name": "廊下（玄関横）", "floor": "1F", "rects": [[687, 382, 75, 128]]}, {"name": "事務室", "floor": "1F", "rects": [[762, 382, 212, 128]]}, {"name": "倉庫", "floor": "1F", "rects": [[366, 414, 203, 96]]}, {"name": "玄関", "floor": "1F", "rects": [[570, 414, 118, 96]]}, {"name": "ポーチ（外壁）", "floor": "OUT", "rects": [[570, 511, 182, 48]]}, {"name": "東側外壁", "floor": "OUT", "rects": [[974, 7, 26, 503]]}], "note": "1階電灯設備配線図（E-2）の写真から部屋の位置を写した略図です。寸法は正確ではありません。廊下はホールと分けています（図面の拾いでは「ホール（東側・廊下）」で1つ）。"}, "F13": {"w": 1000, "h": 1623, "rooms": [{"name": "保健指導室・リハビリ室", "floor": "1F", "rects": [[322, 0, 664, 384]]}, {"name": "ポーチ", "floor": "1F", "rects": [[0, 384, 247, 219]]}, {"name": "玄関", "floor": "1F", "rects": [[247, 384, 192, 219]]}, {"name": "前室", "floor": "1F", "rects": [[438, 384, 110, 62]]}, {"name": "ホール・待合室", "floor": "1F", "rects": [[548, 384, 116, 62], [438, 445, 226, 158]]}, {"name": "廊下（中央）", "floor": "1F", "rects": [[438, 603, 226, 856]]}, {"name": "事務室", "floor": "1F", "rects": [[7, 603, 432, 274]]}, {"name": "湯沸室", "floor": "1F", "rects": [[7, 877, 96, 212]]}, {"name": "書庫", "floor": "1F", "rects": [[103, 877, 137, 212]]}, {"name": "備品庫", "floor": "1F", "rects": [[240, 877, 199, 212]]}, {"name": "母子相談室", "floor": "1F", "rects": [[7, 1089, 432, 233]]}, {"name": "栄養指導室", "floor": "1F", "rects": [[7, 1322, 432, 301]]}, {"name": "資料室", "floor": "1F", "rects": [[438, 1459, 151, 164]]}, {"name": "身障者用便所（1か所目）", "floor": "1F", "rects": [[664, 418, 103, 158]]}, {"name": "男子便所", "floor": "1F", "rects": [[767, 418, 219, 158]]}, {"name": "身障者用便所（2か所目）", "floor": "1F", "rects": [[664, 575, 103, 144]]}, {"name": "女子便所", "floor": "1F", "rects": [[767, 575, 219, 144]]}, {"name": "検査室", "floor": "1F", "rects": [[664, 719, 322, 185]]}, {"name": "診察室", "floor": "1F", "rects": [[664, 904, 322, 205]]}, {"name": "視聴覚室・会議室", "floor": "1F", "rects": [[664, 1110, 336, 397]]}], "note": "1階電灯設備平面図（E-7 の写し）の写真から部屋の位置を写した略図です（縦長に回して描いています。図面の向きとは違います）。前室の位置は推定です。吹抜はホール・待合室に含めています。廊下は別の部屋として分けています。"}, "F12": {"w": 1000, "h": 455, "rooms": [{"name": "食堂", "floor": "1F", "rects": [[0, 0, 316, 136]]}, {"name": "ポーチ", "floor": "1F", "rects": [[316, 0, 136, 142]]}, {"name": "厨房", "floor": "1F", "rects": [[3, 139, 161, 129]]}, {"name": "食品庫", "floor": "1F", "rects": [[52, 268, 113, 52]]}, {"name": "談話室", "floor": "1F", "rects": [[168, 139, 149, 126]]}, {"name": "洗濯室", "floor": "1F", "rects": [[168, 265, 103, 55]]}, {"name": "玄関", "floor": "1F", "rects": [[316, 174, 136, 58]]}, {"name": "廊下（西側）", "floor": "1F", "rects": [[6, 320, 446, 42]]}, {"name": "廊下（中央）", "floor": "1F", "rects": [[452, 142, 15, 313]]}, {"name": "廊下（東側）", "floor": "1F", "rects": [[448, 273, 552, 36]]}, {"name": "浴室", "floor": "1F", "rects": [[0, 362, 113, 94]]}, {"name": "脱衣室", "floor": "1F", "rects": [[116, 362, 48, 94]]}, {"name": "便所（1か所目）", "floor": "1F", "rects": [[168, 362, 74, 94]]}, {"name": "身障者用便所", "floor": "1F", "rects": [[242, 362, 74, 42]]}, {"name": "便所（2か所目）", "floor": "1F", "rects": [[242, 404, 74, 52]]}, {"name": "リネン庫", "floor": "1F", "rects": [[320, 362, 71, 32]]}, {"name": "日常動作訓練室", "floor": "1F", "rects": [[320, 394, 132, 61], [391, 362, 61, 32]]}, {"name": "事務室", "floor": "1F", "rects": [[448, 131, 136, 142]]}, {"name": "管理人室", "floor": "1F", "rects": [[583, 131, 71, 142]]}, {"name": "倉庫", "floor": "1F", "rects": [[458, 308, 71, 132]]}, {"name": "介護者・寮母室（読み取り）", "floor": "1F", "rects": [[529, 308, 68, 132]]}, {"name": "相談室（読み取り）", "floor": "1F", "rects": [[600, 308, 71, 132]]}, {"name": "居室（1）", "floor": "1F", "rects": [[655, 131, 65, 87]]}, {"name": "居室（1）の便所", "floor": "1F", "rects": [[655, 218, 65, 55]]}, {"name": "居室（2）", "floor": "1F", "rects": [[719, 131, 65, 87]]}, {"name": "居室（2）の便所", "floor": "1F", "rects": [[719, 218, 65, 55]]}, {"name": "居室（3）", "floor": "1F", "rects": [[784, 131, 68, 87]]}, {"name": "居室（3）の便所", "floor": "1F", "rects": [[784, 218, 68, 55]]}, {"name": "居室（4）", "floor": "1F", "rects": [[851, 131, 68, 87]]}, {"name": "居室（4）の便所", "floor": "1F", "rects": [[851, 218, 68, 55]]}, {"name": "居室（5）", "floor": "1F", "rects": [[671, 366, 65, 74]]}, {"name": "居室（5）の便所", "floor": "1F", "rects": [[671, 308, 65, 58]]}, {"name": "居室（6）", "floor": "1F", "rects": [[735, 366, 71, 74]]}, {"name": "居室（6）の便所", "floor": "1F", "rects": [[735, 308, 71, 58]]}, {"name": "居室（7）", "floor": "1F", "rects": [[806, 366, 71, 74]]}, {"name": "居室（7）の便所", "floor": "1F", "rects": [[806, 308, 71, 58]]}, {"name": "居室（8）", "floor": "1F", "rects": [[877, 366, 65, 74]]}, {"name": "居室（8）の便所", "floor": "1F", "rects": [[877, 308, 65, 58]]}, {"name": "居室（9）", "floor": "1F", "rects": [[942, 366, 58, 74]]}, {"name": "居室（9）の便所", "floor": "1F", "rects": [[942, 308, 58, 58]]}, {"name": "（名称未確認の部屋）", "floor": "1F", "rects": [[919, 131, 68, 142]]}, {"name": "ホール", "floor": "1F", "rects": [[316, 232, 136, 87]]}], "note": "電灯設備平面図（E-9 の写し）の写真から部屋の位置を写した略図です。「読み取り」の部屋名と「名称未確認の部屋」は現地で確かめてください。廊下は西側・中央・東側に分けています。"}, "F09": {"w": 1000, "h": 555, "rooms": [{"name": "管理室・収納", "floor": "1F", "rects": [[0, 0, 197, 438]]}, {"name": "待合所", "floor": "1F", "rects": [[197, 0, 511, 438]]}, {"name": "男子トイレ（1か所目）", "floor": "1F", "rects": [[708, 0, 292, 146]]}, {"name": "多目的トイレ", "floor": "1F", "rects": [[708, 146, 292, 146]]}, {"name": "女子トイレ", "floor": "1F", "rects": [[708, 292, 292, 146]]}, {"name": "外灯", "floor": "OUT", "rects": [[0, 467, 1000, 88]]}], "note": "図面の写真が部分的なため、部屋の並びだけを示した略図です。位置は目安です。"}};
 const layOf = (fac, plan) => (plan && plan.layout) || LAYOUTS[fac] || null;
 const label = (list, code) => (C[list] && C[list][code]) || code || "";
 const facLabel = code => (M.facilities.find(f => f.name === code) || {}).label || code;
@@ -353,7 +353,7 @@ function mmPerPx(longPx, zoom, dist, hfov){ return 2 * dist * 1000 * Math.tan(hf
 function fmtLen(mm){ return mm >= 1000 ? `${+(mm / 1000).toFixed(2)} m` : mm >= 10 ? `${+(mm / 10).toFixed(1)} cm` : `${Math.round(mm)} mm`; }
 /** 写真（キャンバス）の左下にものさしを描く。sc＝{mm_per_px, dist_m, zoom, hfov, src} */
 function drawRuler(cv, sc){
-  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, u = Math.max(W, H) / 1000;
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, u = Math.max(W, H) / 1000 * (sc.big || 1.6);
   const target = W * 0.28 * sc.mm_per_px;
   let len = NICE[0]; for (const n of NICE) if (n <= target) len = n;
   const bar = len / sc.mm_per_px, m = 14 * u, bh = 10 * u, fs = Math.round(15 * u);
@@ -378,7 +378,20 @@ async function camLoad(){
   CAM.dist = num(await setting("cam_dist")) || 2;
   const hf = num(await setting("cam_hfov")); CAM.hfov = hf || 66; CAM.calibrated = !!hf;
 }
+/** カメラの画面の左下に、いまの距離・倍率でのものさしを重ねて出す（撮った写真に入るものと同じ） */
+function camRulerLive(){
+  const v = $("#video"), wv = $("#wrapv"); if (!v.videoWidth || !wv) return;
+  let cv = $("#camruler");
+  if (!cv) { cv = document.createElement("canvas"); cv.id = "camruler"; cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; wv.appendChild(cv); }
+  const r = wv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+  const L = Math.max(v.videoWidth, v.videoHeight), fit = Math.max(r.width / v.videoWidth, r.height / v.videoHeight);
+  const mmScreen = mmPerPx(L, CAM.zoom, CAM.dist, CAM.hfov) / fit / dpr;   // 画面の1ピクセルの長さ（画面ズームの拡大も含む）
+  drawRuler(cv, {mm_per_px: mmScreen, dist_m: CAM.dist, zoom: CAM.zoom, hfov: CAM.hfov, calibrated: CAM.calibrated, src: "camera", big: 1.1});
+}
 function camRulerPrev(){
+  camRulerLive();
   const v = $("#video"); if (!v.videoWidth) return;
   const L = Math.max(v.videoWidth, v.videoHeight), mpp = mmPerPx(L, CAM.zoom, CAM.dist, CAM.hfov);
   $("#rulerprev").textContent = `ものさし：写る範囲の長辺 約${fmtLen(L * mpp)}（距離${CAM.dist}m・×${CAM.zoom.toFixed(1)}${CAM.calibrated ? "・校正済" : "・画角は仮"}）`;
@@ -431,7 +444,7 @@ async function openCamera(parent, questions, startQ){
   wv.ontouchend = () => { pd = 0; };
   $("#ccal").onclick = () => calibrate(v);
   $("#calib").innerHTML = "";
-  $("#cam").hidden = false; setTimeout(camRulerPrev, 500);
+  $("#cam").hidden = false; setTimeout(camRulerPrev, 500); setTimeout(camRulerPrev, 1500);
   $("#shutter").onclick = async () => {
     if (!v.videoWidth) return;
     // 画面のズーム（端末のズームがないときは中央を切り出す）
@@ -576,7 +589,8 @@ function wireInstall(){
 const GD = {busy: false, err: "", left: 0};
 /** 案件（自治体）ごとの組み込みの送り先。キーは案件が終わったら受け取り口の KEYS から消す */
 const GD_BUILTIN = {
-  "伊是名村": "https://script.google.com/macros/s/AKfycbxAusecZGr6bo8mCfT9EXS9hNqZt-6Znfzzqb_8R6N4LBCl_xVSJubYQX4lzdP9OgE9eg/exec#ize1b52bbe3c88a0f53809ee91b"
+  "伊是名村": "https://script.google.com/macros/s/AKfycbxAusecZGr6bo8mCfT9EXS9hNqZt-6Znfzzqb_8R6N4LBCl_xVSJubYQX4lzdP9OgE9eg/exec#ize1b52bbe3c88a0f53809ee91b",
+  "南大東村": "https://script.google.com/macros/s/AKfycbxAusecZGr6bo8mCfT9EXS9hNqZt-6Znfzzqb_8R6N4LBCl_xVSJubYQX4lzdP9OgE9eg/exec#mdt07c5f1cee2255e2661f25864"
 };
 /** 使う接続コード：個別に貼ったコードがあればそれ、なければ選んでいる自治体の組み込みコード */
 async function gdConnStr(){
@@ -657,6 +671,31 @@ async function gdSync(manual){
     await setting("gd_last", now());
   } catch (e) { GD.err = e.message || String(e); }
   finally { GD.busy = false; GD.left = await gdLeft(); gdShow(); }
+}
+/** zipを作ったとき：写真・記録（1件ずつ）、調査票.csv、zip（20MBまで）をGoogleドライブへ保存する */
+async function gdZipUpload(zip, fname, csvFile){
+  const c = gdParse(await gdConnStr());
+  if (!c) { $("#out").insertAdjacentHTML("beforeend", `<div class="warn">この自治体のGoogleドライブの送り先が設定されていないため、ドライブには保存していません。事務所に連絡してください。</div>`); return; }
+  $("#out").insertAdjacentHTML("beforeend", `<div class="spbox" id="gdzip"><b>Googleドライブへ保存</b><p class="note" id="gdzipmsg">準備中…</p></div>`);
+  const msg = (t, ng) => { const p = $("#gdzipmsg"); if (p) { p.textContent = t; p.style.color = ng ? "#b00020" : ""; } };
+  if (!((await setting("reporter")) || "").trim()) return msg("トップで「報告者氏名」を入れてから、もう一度「zipを作る」を押してください", true);
+  if (!navigator.onLine) return msg("圏外のため保存できませんでした。電波のある所で、もう一度「zipを作る」を押してください", true);
+  try {
+    msg("写真と記録を送っています…（画面を閉じないでください）");
+    while (GD.busy) await new Promise(r => setTimeout(r, 500));
+    await gdSync(true);
+    if (GD.err) throw new Error(GD.err);
+    const device = await gdDevice();
+    msg("調査票.csv を送っています…");
+    await gdPost(c, {kind: "csv", device, name: "調査票.csv", text: new TextDecoder().decode(csvFile.data)});
+    if (zip.size <= 20 * 1048576) {
+      msg(`zip（${(zip.size / 1048576).toFixed(1)}MB）を送っています…`);
+      await gdPost(c, {kind: "zip", device, name: fname, b64: await b64of(zip)});
+      msg(`Googleドライブに保存しました（写真・記録・調査票.csv・${fname}）。スマホのデータは消えません。`);
+    } else {
+      msg(`Googleドライブに写真・記録・調査票.csv を保存しました。zip は ${(zip.size / 1048576).toFixed(1)}MB と大きいため、ドライブには送っていません（中身は写真・記録として届いています）。`);
+    }
+  } catch (e) { msg(`保存できませんでした：${e.message || e}。電波のある所で、もう一度「zipを作る」を押してください`, true); }
 }
 async function gdBar(){
   if (!gdParse(await gdConnStr())) return "";
@@ -1316,7 +1355,7 @@ async function viewExport(){
   <div class="card"><h2>書き出す範囲</h2>
     <select id="scope"><option value="">すべての施設（${mains.length}件・写真等${media.length}点）</option>${facs.map(f => `<option value="${f}">${esc(facLabel(f))}</option>`).join("")}</select>
     <p class="note">書き出したzipを、パソコンのClaudeに「LED調査MCPでこのzipを取り込んで」と渡すと、台帳・写真帳・配置図を作れます。zipには、紙の調査票と同じ列の「調査票.csv」も入ります（Excelで開けます）。zipはスマホの中のデータを消しません。</p>
-    <button class="btn" id="go">zipを作る</button><div id="out" style="margin-top:10px"></div></div>
+    <p class="note">「zipを作る」を押すと、電波があればGoogleドライブにも保存します（写真・記録・調査票.csv・zip）。</p><button class="btn" id="go">zipを作る</button><div id="out" style="margin-top:10px"></div></div>
   <div class="card"><h2>データの保護</h2><button class="btn sub" id="persist">データを消えにくくする（保存の保護を申請）</button>
     <p class="note">iPhoneはホーム画面に追加したアプリとして使ってください。ブラウザのまま使い、長期間開かないと、データが消えることがあります。</p></div>`;
   $("#gdsave").onclick = async () => {
@@ -1343,12 +1382,13 @@ async function viewExport(){
     const plans = {}; for (const b of new Set(data.main.map(r => r.building))) plans[b] = await getPlan(b);
     files.splice(1, 0, {name: "調査票.csv", data: new TextEncoder().encode("\uFEFF" + sheetCSV(data, plans))});
     const zip = await makeZip(files);
-    const fname = `LED現調_${(await setting("project")) || "案件"}_${now().slice(0, 16).replace(/[-:T]/g, "")}.zip`;
+    const fname = `LED現調_${gdSafe((await setting("project")) || (await setting("proj")) || "案件")}_${now().slice(0, 16).replace(/[-:T]/g, "")}.zip`;
     await setting("last_export", now());
     const file = new File([zip], fname, {type: "application/zip"});
     const url = URL.createObjectURL(zip);
     $("#out").innerHTML = `<div class="ok">${esc(fname)}（${(zip.size / 1048576).toFixed(1)}MB）を作りました。</div><a class="btn sub" href="${url}" download="${esc(fname)}">保存する</a>${navigator.canShare && navigator.canShare({files: [file]}) ? `<button class="btn" id="share" style="margin-top:8px">共有（AirDrop・メール等）</button>` : ""}`;
     const sh = $("#share"); if (sh) sh.onclick = () => navigator.share({files: [file], title: fname}).catch(() => {});
+    gdZipUpload(zip, fname, files[1]);
     const sp = (await setting("sp_link")) || "";
     if (spValid(sp)) {
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
