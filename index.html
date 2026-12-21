@@ -175,6 +175,9 @@ for (const [name, lab, watt, shape, led, lw] of ADD_FX) {
 }
 /* 階の並び：地下（深い順）→地上（低い順）→屋上→PH→屋外。古い記録の 6F〜15F も数字の順に並ぶ */
 const floorIdx = f => { let m; f = String(f || ""); if ((m = f.match(/^B(\d+)$/))) return 100 - +m[1]; if ((m = f.match(/^(\d+)F$/))) return 100 + +m[1]; return {RF: 300, PH: 301, OUT: 302}[f] ?? 400; };
+/* 図面のある施設の略図（部屋の並びと位置だけ。台数・型番は入れない）。予定データに略図があればそちらを使う */
+const LAYOUTS = {"F11": {"w": 1000, "h": 559, "rooms": [{"name": "遊戯室", "floor": "1F", "rects": [[0, 0, 361, 511]]}, {"name": "作業室", "floor": "1F", "rects": [[430, 0, 155, 254], [361, 0, 70, 147]]}, {"name": "遊具室", "floor": "1F", "rects": [[361, 147, 70, 107]]}, {"name": "図書室", "floor": "1F", "rects": [[586, 0, 155, 254]]}, {"name": "児童クラブ", "floor": "1F", "rects": [[741, 0, 147, 254]]}, {"name": "男子便所", "floor": "1F", "rects": [[888, 7, 87, 123]]}, {"name": "廊下（便所前）", "floor": "1F", "rects": [[888, 131, 42, 123]]}, {"name": "女子便所", "floor": "1F", "rects": [[929, 131, 45, 123]]}, {"name": "シャワー室", "floor": "1F", "rects": [[939, 254, 35, 54]]}, {"name": "ホール（西側）", "floor": "1F", "rects": [[366, 254, 321, 161]]}, {"name": "ホール（東側・廊下）", "floor": "1F", "rects": [[687, 254, 252, 128], [939, 307, 35, 75], [687, 382, 75, 128]]}, {"name": "事務室", "floor": "1F", "rects": [[762, 382, 212, 128]]}, {"name": "倉庫", "floor": "1F", "rects": [[366, 414, 203, 96]]}, {"name": "玄関", "floor": "1F", "rects": [[570, 414, 118, 96]]}, {"name": "ポーチ（外壁）", "floor": "OUT", "rects": [[570, 511, 182, 48]]}, {"name": "東側外壁", "floor": "OUT", "rects": [[974, 7, 26, 503]]}], "note": "1階電灯設備配線図（E-2）の写真から部屋の位置を写した略図です。寸法は正確ではありません。"}, "F13": {"w": 1000, "h": 1623, "rooms": [{"name": "保健指導室・リハビリ室", "floor": "1F", "rects": [[322, 0, 664, 384]]}, {"name": "ポーチ", "floor": "1F", "rects": [[0, 384, 247, 219]]}, {"name": "玄関", "floor": "1F", "rects": [[247, 384, 192, 219]]}, {"name": "前室", "floor": "1F", "rects": [[438, 384, 110, 62]]}, {"name": "ホール・待合室", "floor": "1F", "rects": [[548, 384, 116, 62], [438, 445, 226, 1014]]}, {"name": "事務室", "floor": "1F", "rects": [[7, 603, 432, 274]]}, {"name": "湯沸室", "floor": "1F", "rects": [[7, 877, 96, 212]]}, {"name": "書庫", "floor": "1F", "rects": [[103, 877, 137, 212]]}, {"name": "備品庫", "floor": "1F", "rects": [[240, 877, 199, 212]]}, {"name": "母子相談室", "floor": "1F", "rects": [[7, 1089, 432, 233]]}, {"name": "栄養指導室", "floor": "1F", "rects": [[7, 1322, 432, 301]]}, {"name": "資料室", "floor": "1F", "rects": [[438, 1459, 151, 164]]}, {"name": "身障者用便所（1か所目）", "floor": "1F", "rects": [[664, 418, 103, 158]]}, {"name": "男子便所", "floor": "1F", "rects": [[767, 418, 219, 158]]}, {"name": "身障者用便所（2か所目）", "floor": "1F", "rects": [[664, 575, 103, 144]]}, {"name": "女子便所", "floor": "1F", "rects": [[767, 575, 219, 144]]}, {"name": "検査室", "floor": "1F", "rects": [[664, 719, 322, 185]]}, {"name": "診察室", "floor": "1F", "rects": [[664, 904, 322, 205]]}, {"name": "視聴覚室・会議室", "floor": "1F", "rects": [[664, 1110, 336, 397]]}], "note": "1階電灯設備平面図（E-7 の写し）の写真から部屋の位置を写した略図です（縦長に回して描いています。図面の向きとは違います）。前室の位置は推定です。吹抜はホール・待合室に含めています。"}, "F12": {"w": 1000, "h": 455, "rooms": [{"name": "食堂", "floor": "1F", "rects": [[0, 0, 316, 136]]}, {"name": "ポーチ", "floor": "1F", "rects": [[316, 0, 136, 142]]}, {"name": "厨房", "floor": "1F", "rects": [[3, 139, 161, 129]]}, {"name": "食品庫", "floor": "1F", "rects": [[52, 268, 113, 52]]}, {"name": "談話室", "floor": "1F", "rects": [[168, 139, 149, 126]]}, {"name": "洗濯室", "floor": "1F", "rects": [[168, 265, 103, 55]]}, {"name": "玄関", "floor": "1F", "rects": [[316, 174, 136, 58]]}, {"name": "廊下", "floor": "1F", "rects": [[6, 320, 446, 42], [452, 142, 15, 313], [448, 273, 552, 36]]}, {"name": "浴室", "floor": "1F", "rects": [[0, 362, 113, 94]]}, {"name": "脱衣室", "floor": "1F", "rects": [[116, 362, 48, 94]]}, {"name": "便所（1か所目）", "floor": "1F", "rects": [[168, 362, 74, 94]]}, {"name": "身障者用便所", "floor": "1F", "rects": [[242, 362, 74, 42]]}, {"name": "便所（2か所目）", "floor": "1F", "rects": [[242, 404, 74, 52]]}, {"name": "リネン庫", "floor": "1F", "rects": [[320, 362, 71, 32]]}, {"name": "日常動作訓練室", "floor": "1F", "rects": [[320, 394, 132, 61], [391, 362, 61, 32]]}, {"name": "事務室", "floor": "1F", "rects": [[448, 131, 136, 142]]}, {"name": "管理人室", "floor": "1F", "rects": [[583, 131, 71, 142]]}, {"name": "倉庫", "floor": "1F", "rects": [[458, 308, 71, 132]]}, {"name": "介護者・寮母室（読み取り）", "floor": "1F", "rects": [[529, 308, 68, 132]]}, {"name": "相談室（読み取り）", "floor": "1F", "rects": [[600, 308, 71, 132]]}, {"name": "居室（1）", "floor": "1F", "rects": [[655, 131, 65, 87]]}, {"name": "居室（1）の便所", "floor": "1F", "rects": [[655, 218, 65, 55]]}, {"name": "居室（2）", "floor": "1F", "rects": [[719, 131, 65, 87]]}, {"name": "居室（2）の便所", "floor": "1F", "rects": [[719, 218, 65, 55]]}, {"name": "居室（3）", "floor": "1F", "rects": [[784, 131, 68, 87]]}, {"name": "居室（3）の便所", "floor": "1F", "rects": [[784, 218, 68, 55]]}, {"name": "居室（4）", "floor": "1F", "rects": [[851, 131, 68, 87]]}, {"name": "居室（4）の便所", "floor": "1F", "rects": [[851, 218, 68, 55]]}, {"name": "居室（5）", "floor": "1F", "rects": [[671, 366, 65, 74]]}, {"name": "居室（5）の便所", "floor": "1F", "rects": [[671, 308, 65, 58]]}, {"name": "居室（6）", "floor": "1F", "rects": [[735, 366, 71, 74]]}, {"name": "居室（6）の便所", "floor": "1F", "rects": [[735, 308, 71, 58]]}, {"name": "居室（7）", "floor": "1F", "rects": [[806, 366, 71, 74]]}, {"name": "居室（7）の便所", "floor": "1F", "rects": [[806, 308, 71, 58]]}, {"name": "居室（8）", "floor": "1F", "rects": [[877, 366, 65, 74]]}, {"name": "居室（8）の便所", "floor": "1F", "rects": [[877, 308, 65, 58]]}, {"name": "居室（9）", "floor": "1F", "rects": [[942, 366, 58, 74]]}, {"name": "居室（9）の便所", "floor": "1F", "rects": [[942, 308, 58, 58]]}, {"name": "（名称未確認の部屋）", "floor": "1F", "rects": [[919, 131, 68, 142]]}, {"name": "ホール", "floor": "1F", "rects": [[316, 232, 136, 87]]}], "note": "電灯設備平面図（E-9 の写し）の写真から部屋の位置を写した略図です。「読み取り」の部屋名と「名称未確認の部屋」は現地で確かめてください。"}, "F09": {"w": 1000, "h": 555, "rooms": [{"name": "管理室・収納", "floor": "1F", "rects": [[0, 0, 197, 438]]}, {"name": "待合所", "floor": "1F", "rects": [[197, 0, 511, 438]]}, {"name": "男子トイレ（1か所目）", "floor": "1F", "rects": [[708, 0, 292, 146]]}, {"name": "多目的トイレ", "floor": "1F", "rects": [[708, 146, 292, 146]]}, {"name": "女子トイレ", "floor": "1F", "rects": [[708, 292, 292, 146]]}, {"name": "外灯", "floor": "OUT", "rects": [[0, 467, 1000, 88]]}], "note": "図面の写真が部分的なため、部屋の並びだけを示した略図です。位置は目安です。"}};
+const layOf = (fac, plan) => (plan && plan.layout) || LAYOUTS[fac] || null;
 const label = (list, code) => (C[list] && C[list][code]) || code || "";
 const facLabel = code => (M.facilities.find(f => f.name === code) || {}).label || code;
 const facOf = code => M.facilities.find(f => f.name === code) || {};
@@ -745,9 +748,7 @@ async function viewFacility(fac){
   app.innerHTML = `
   ${facOf(fac).note ? `<div class="warn">${esc(facOf(fac).note)}</div>` : ""}
   ${plan ? `<div class="ok">図面の予定データあり：${plan.rooms.length}室（${esc((plan.source_files || []).join("、"))}）</div>` : ""}
-  ${!plan ? `<div class="warn">この施設の図面の予定データが、このスマホにまだ読み込まれていません。図面のある施設は、ホームの「図面の予定データを読み込む」で予定データ（.json）を読み込むと、図面（略図）が出ます。</div>` : ""}
-  ${plan && plan.layout ? `<div class="card"><h2>図面（略図）</h2><p class="note">部屋を押すと、調査票の「かんたん入力」がその部屋・その位置で開きます。</p><div class="laywrap" id="faclay"></div><p class="note">${esc(plan.layout.note || "")}</p></div>`
-    : plan ? `<div class="warn">この予定データには略図が入っていません。新しい予定データ（R8.12.20 以降）を、ホームの「図面の予定データを読み込む」で読み込み直してください。</div>` : ""}
+  ${layOf(fac, plan) ? `<div class="card"><h2>図面（略図）</h2><p class="note">部屋を押すと、調査票の「かんたん入力」がその部屋・その位置で開きます。</p><div class="laywrap" id="faclay"></div><p class="note">${esc(layOf(fac, plan).note || "")}</p></div>` : ""}
   <a class="btn" href="#/sheet/${fac}" style="text-decoration:none;margin-bottom:12px">📋 調査票（簡易記録）</a>
   <div class="card"><h2>階</h2><div class="list">${floors.map(fl => {
     const rs = mains.filter(r => r.floor === fl && r.rec_type === "room"), fc = mains.find(r => r.floor === fl && r.rec_type === "floor");
@@ -1017,7 +1018,7 @@ function layoutSvg(lay, recorded, marks){
   return `<svg id="laysvg" viewBox="-6 -6 ${lay.w + 12} ${lay.h + 12}" style="width:${QD.zoom * 100}%;display:block;font-family:sans-serif">${rooms}${mk}${cur}</svg>`;
 }
 function quickCard(roomNames, plan, recorded, marks){
-  const lay = plan && plan.layout;
+  const lay = layOf(QD.fac, plan);
   const names = [...new Set([...roomNames, ...ROOM_WORDS])].slice(0, 40);
   const p = PICTO.find(x => x.k === QD.picto);
   return `<div class="card" id="quick"><h2>かんたん入力（部屋・器具の種類・台数）</h2>
@@ -1044,7 +1045,7 @@ function quickCard(roomNames, plan, recorded, marks){
 }
 function wireQuick(fac, plan, onAdded, recorded, marks){
   const q = $("#quick"); if (!q) return;
-  const lay = plan && plan.layout;
+  const lay = layOf(fac, plan);
   if (lay) {
     const redraw = () => { $("#laywrap").innerHTML = layoutSvg(lay, recorded, marks); hook(); };
     const hook = () => $("#laysvg").addEventListener("click", e => {
@@ -1104,8 +1105,8 @@ function wireQuick(fac, plan, onAdded, recorded, marks){
 }
 /** 施設の画面の略図：押した部屋・位置で調査票を開く */
 async function facLayout(fac, plan, mains){
-  const box = $("#faclay"); if (!box || !plan || !plan.layout) return;
-  const lay = plan.layout, rooms = mains.filter(r => r.rec_type === "room"), fxAll = await all("fixtures");
+  const lay = layOf(fac, plan), box = $("#faclay"); if (!box || !lay) return;
+  const rooms = mains.filter(r => r.rec_type === "room"), fxAll = await all("fixtures");
   const recorded = new Set(rooms.filter(r => fxAll.some(f => f.parentglobalid === r.globalid && (isField(f) || f.fx_plan_check))).map(r => r.plan_room || r.room_name));
   const rids = new Set(rooms.map(r => r.globalid)), marks = fxAll.filter(f => rids.has(f.parentglobalid) && f.fx_pos).map(f => f.fx_pos);
   const keep = {...QD}; QD = {...QD0, fac, zoom: 1}; box.innerHTML = layoutSvg(lay, recorded, marks); QD = keep;
@@ -1189,10 +1190,10 @@ async function viewSheet(fac){
   }).join("");
   app.innerHTML = `
   <div class="card"><h2>調査票（簡易記録）</h2>
-    ${!plan ? `<div class="warn">図面の予定データが、このスマホにまだ読み込まれていません。図面のある施設（児童館など）は、ホームの「図面の予定データを読み込む」で予定データ（.json）を読み込むと、図面から部屋を選べます。</div>` : ""}${plan && !plan.layout ? `<div class="warn">この予定データには略図が入っていません。新しい予定データを読み込み直すと、図面から部屋を選べます。</div>` : ""}<p class="note">紙の調査票と同じ並びです。現地の台数と照合を入れ、器具の写真を撮ります。ユニット・照明柱・高さ・可搬型・確度などは「詳しく」で入れます。書き出しのzipに「調査票.csv」が入ります。</p>
+    <p class="note">紙の調査票と同じ並びです。現地の台数と照合を入れ、器具の写真を撮ります。ユニット・照明柱・高さ・可搬型・確度などは「詳しく」で入れます。書き出しのzipに「調査票.csv」が入ります。</p>
     <div class="calc">図面の予定 ${sumPlan}台／現地で入力 ${sumFound}台／未入力 ${left}行</div>
     <p class="note">台数の欄の薄い数字は図面の台数です。＋−を押すと図面の台数から始まります。「一致」を押すと図面の台数で確定します。</p></div>
-  ${quickCard([...new Set([...rooms.map(r => r.room_name).filter(Boolean), ...(plan ? plan.rooms.map(r => r.name) : [])])], plan, recorded, marks)}
+  ${quickCard([...new Set([...rooms.map(r => r.room_name).filter(Boolean), ...(plan ? plan.rooms.map(r => r.name) : []), ...((layOf(fac, plan) || {rooms: []}).rooms.map(r => r.name))])], plan, recorded, marks)}
   <div class="card" style="padding:8px"><table class="sheet"><thead><tr><th>記号・器具</th><th>図面</th><th>現地台数</th><th>写真</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="4" class="note">行がありません。図面の予定データを読み込むか、上の「かんたん入力」で部屋と器具を追加してください。</td></tr>`}</tbody></table></div>`;
   wireQuick(fac, plan, () => route(), recorded, marks);
   if (QD.scrollQuick) { QD.scrollQuick = false; const pk = $("#qpicto"); if (pk) pk.scrollIntoView({block: "start"}); toast(`${QD.room} を選びました。器具の絵を押してください`); }
