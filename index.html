@@ -71,7 +71,40 @@ textarea{min-height:90px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .15s}
 #viewer{position:fixed;inset:0;background:#000e;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
 #viewer[hidden]{display:none}
-#viewer img{max-width:100%;max-height:75vh;border-radius:8px}
+#vwrap{width:100%;max-height:68vh;overflow:auto;text-align:center;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#vbox{position:relative;display:inline-block}
+#vbox img{display:block;width:100%;border-radius:8px}
+#vbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#vinfo{color:#fff;font-size:13px;margin-top:8px;text-align:center}
+#viewer .vtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#viewer .vtools button{min-height:44px}
+#cam .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#cam .ctl button,#cam .ctl select{background:#0008;color:#fff;border:1px solid #fff8;border-radius:10px;min-height:40px;font-size:14px;padding:0 10px;width:auto}
+#cam .ctl .zl{color:#fff;font-size:15px;font-weight:700;min-width:48px;text-align:center}
+#cam .wrapv{flex:1;position:relative;overflow:hidden;min-height:0;touch-action:none}
+#cam .wrapv video{width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
+#cam .rulerprev{position:absolute;left:12px;bottom:12px;color:#fff;font-size:12px;background:#0008;padding:4px 6px;border-radius:6px;pointer-events:none}
+#cam .calib{position:absolute;inset:0;pointer-events:none}
+.sheet td,.sheet th{border-bottom:1px solid var(--line);padding:6px 4px;font-size:14px;vertical-align:middle}
+.sheet{width:100%;border-collapse:collapse}.sheet th{font-size:12px;color:var(--sub);text-align:left}
+.sheet .mini{display:flex;align-items:center;gap:4px}.sheet .mini button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:20px}
+.sheet .mini input{width:52px;min-height:40px;text-align:center;font-size:17px;padding:4px}
+.sheet .rm td{background:#eef2f7;font-weight:700;color:var(--navy)}
+.sheet tr.fxrow td{border-bottom:none}
+.sheet .rowpic{display:inline-block;vertical-align:middle;margin-right:4px;color:var(--navy)}
+.picto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.picto button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;color:#333;font-size:12.5px;line-height:1.3;min-height:96px}
+.picto button.on{border-color:var(--navy);background:#e8eef7;color:var(--navy);font-weight:700}
+.picto button svg{color:var(--navy)}
+.laybar{display:flex;gap:6px;align-items:center;margin:4px 0}
+.laybar button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;min-height:36px;font-size:14px}
+.laybar button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.laywrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fafbfd;max-height:70vh;-webkit-overflow-scrolling:touch}
+.qstep{display:flex;align-items:center;gap:10px}
+.qstep button{width:64px;height:56px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:28px}
+.qstep input{width:90px;min-height:56px;text-align:center;font-size:26px;font-weight:700}
+.sheet .chk{display:flex;gap:4px;flex-wrap:wrap}.sheet .chk button{border:1px solid var(--line);background:#fff;border-radius:99px;font-size:12px;padding:4px 7px;min-height:34px}
+.sheet .chk button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;z-index:40;pointer-events:none;max-width:90vw}
 </style>
 </head>
@@ -79,18 +112,24 @@ textarea{min-height:90px}
 <header><button id="back" aria-label="戻る">‹ 戻る</button><h1 id="title">LED現調</h1><button id="menu" aria-label="書き出し">書出</button></header>
 <main id="app"></main>
 <div id="cam" hidden>
-  <video id="video" playsinline muted autoplay></video>
-  <div class="top"><div class="chips" id="camtags"></div><div class="count" id="camcount"></div></div>
+  <div class="wrapv" id="wrapv"><video id="video" playsinline muted autoplay></video><svg class="calib" id="calib"></svg><div class="rulerprev" id="rulerprev"></div></div>
+  <div class="top"><div class="chips" id="camtags"></div>
+    <div class="ctl"><button id="zout" aria-label="縮小">－</button><span class="zl" id="zlab">×1.0</span><button id="zin" aria-label="拡大">＋</button>
+      <select id="cdist" aria-label="対象までの距離"></select><button id="ccal">ものさし校正</button></div>
+    <div class="count" id="camcount"></div></div>
   <div class="bottom"><img class="last" id="camlast" alt=""><button class="shutter" id="shutter" aria-label="撮影"></button><button class="done" id="camdone">完了</button></div>
 </div>
-<div id="viewer" hidden><img id="vimg" alt=""><div class="row" style="margin-top:12px;gap:12px"><button class="btn sm red" id="vdel">この写真を削除</button><button class="btn sm sub" id="vclose">閉じる</button></div></div>
+<div id="viewer" hidden><div id="vwrap"><div id="vbox"><img id="vimg" alt=""><svg id="vsvg"></svg></div></div>
+  <div id="vinfo"></div>
+  <div class="vtools"><button class="btn sm sub" id="vzout">－ 縮小</button><button class="btn sm sub" id="vzin">＋ 拡大</button><button class="btn sm" id="vmeasure">📏 長さを測る</button></div>
+  <div class="vtools"><button class="btn sm red" id="vdel">この写真を削除</button><button class="btn sm sub" id="vclose">閉じる</button></div></div>
 <div id="flash"></div><div id="toast"></div>
 <input type="file" id="filein" accept="image/*" capture="environment" multiple hidden>
 <input type="file" id="planin" accept=".json,application/json" hidden>
 <script>
 "use strict";
 const M = {"choices": {"floors": {"B2": "B2", "B1": "B1", "1F": "1F", "2F": "2F", "3F": "3F", "4F": "4F", "5F": "5F", "6F": "6F", "7F": "7F", "8F": "8F", "9F": "9F", "10F": "10F", "11F": "11F", "12F": "12F", "13F": "13F", "14F": "14F", "15F": "15F", "RF": "RF", "PH": "PH", "OUT": "屋外"}, "rec_types": {"room": "部屋の調査", "floor": "階の確認", "site": "現場写真報告"}, "uses": {"office": "事務室", "meeting": "会議室", "classroom": "教室", "corridor": "廊下", "stairs": "階段", "toilet": "トイレ", "storage": "倉庫", "machine": "機械室・電気室", "locker": "更衣室", "pantry": "給湯室", "entrance": "玄関・ホール", "gym": "体育館", "parking": "駐車場", "outdoor": "屋外", "other": "その他"}, "ceil_types": {"board": "岩綿吸音板", "plaster": "石膏ボード", "system": "システム天井", "exposed": "直天井（躯体現し）", "other": "その他"}, "mounts": {"direct": "直付", "recessed": "埋込", "pendant": "吊下", "wall": "壁付", "pole": "ポール", "stand": "架台・スタンド"}, "shapes": {"inverted_fuji": "ベースライト（逆富士）", "trough": "ベースライト（トラフ）", "open_bottom": "ベースライト（下面開放・埋込）", "louver": "ベースライト（ルーバー・カバー付）", "downlight": "ダウンライト", "ceiling": "シーリングライト", "bracket": "ブラケット", "pendant": "ペンダント", "highbay": "高天井用（ハイベイ）", "flood": "投光器", "street": "街路灯・防犯灯", "exit": "誘導灯", "emergency": "非常用照明", "other": "その他"}, "lamp_kinds": {"fl": "蛍光灯（直管）", "fhf": "蛍光灯（Hf）", "compact": "蛍光灯（コンパクト・環形）", "hg": "水銀灯", "mh": "メタルハライド", "hps": "高圧ナトリウム", "incandescent": "白熱灯", "halogen": "ハロゲン", "led": "LED", "other": "その他"}, "aerial": {"none": "不要（手が届く）", "ladder": "脚立", "tower": "ローリングタワー", "lift": "高所作業車", "scaffold": "足場"}, "removal": {"fixture": "器具ごと交換", "lamp_only": "ランプ交換（直結工事）", "ceiling_repair": "天井補修が必要", "asbestos": "アスベスト含有の確認が必要", "pcb": "PCB含有安定器の確認が必要", "pole": "ポール・架台の補修が必要", "disposal": "産廃処理（水銀含有）", "other": "その他"}, "conditions": {"good": "良好", "slight": "やや劣化", "poor": "劣化", "severe": "著しい劣化"}, "defects": {"yellow": "カバー黄変", "rust": "錆・腐食", "crack": "破損・割れ", "flicker": "ちらつき", "unlit": "不点", "noise": "安定器の異音", "burn": "焦げ・変色", "dirt": "汚れ・虫の侵入", "salt": "塩害"}, "plan_checks": {"match": "図面どおり", "qty_diff": "台数が違う", "type_diff": "器具が違う", "removed": "撤去済み・見当たらない", "led_done": "LED化済み", "added": "図面にない（増設）"}, "light_levels": {"enough": "十分", "bit_dark": "やや暗い", "dark": "暗い", "too_bright": "明るすぎ"}, "count_methods": {"each": "個別に数える", "array": "配列（列×行）"}, "lit_states": {"lit": "点灯", "unlit": "不点", "missing": "ランプ欠品"}, "yn3": {"yes": "有", "no": "無", "unknown": "未確認"}, "statuses": {"done": "調査済", "check": "要確認"}, "rp_cats": {"action": "要対応", "caution": "施工上の注意", "watch": "継続観察", "good": "良好", "other": "その他"}}, "facilities": [{"name": "I01", "label": "仲田地区農村総合管理施設（仲田公民館）", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I02", "label": "伊是名地区宿泊交流施設（伊是名公民館）", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I03", "label": "諸見区交流促進センター（諸見公民館）", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I04", "label": "勢理客区宿泊交流施設（勢理客公民館）", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I05", "label": "伊是名村立保育所", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I06", "label": "中学校プール", "area": "", "kind": "屋外", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I07", "label": "保健センター", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I08", "label": "リサイクルセンター", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I09", "label": "臨海ふれあい公園グラウンド照明", "area": "", "kind": "屋外", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I10", "label": "ふれあい民俗館", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I11", "label": "伊是名村ごみ処理場", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I12", "label": "伊是名村斎苑", "area": "", "kind": "屋内", "project": "伊是名村", "target": "◯", "note": ""}, {"name": "I13", "label": "伊是名村立幼稚園", "area": "", "kind": "屋内", "project": "伊是名村", "target": "×", "note": "除外：改築及び引越予定"}, {"name": "I14", "label": "小学校体育館", "area": "", "kind": "屋内", "project": "伊是名村", "target": "×", "note": "除外：LED済みの見込み（教育委員会へ確認依頼、回答待ち）"}, {"name": "I15", "label": "中学校体育館", "area": "", "kind": "屋内", "project": "伊是名村", "target": "×", "note": "除外：LED済みの見込み（教育委員会へ確認依頼、回答待ち）"}, {"name": "I16", "label": "産業支援センター", "area": "", "kind": "屋内", "project": "伊是名村", "target": "×", "note": "除外：一括交付金機能強化事業でLEDへ変更予定"}, {"name": "F01", "label": "旧東集会所", "area": "100", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F02", "label": "在所集会所", "area": "154", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F03", "label": "新東集会所", "area": "110", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F04", "label": "池之沢集会所", "area": "154", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F05", "label": "北集会所", "area": "154", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F06", "label": "南集会所", "area": "200", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F07", "label": "ふれあい広場（屋外ステージ）", "area": "150", "kind": "屋外", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F08", "label": "テニスコート", "area": "200", "kind": "屋外", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F09", "label": "星野洞（事務所・待合室）", "area": "92", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F10", "label": "南大東村学習支援センター", "area": "311", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F11", "label": "南大東村児童館", "area": "451", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F12", "label": "南大東村高齢者生活福祉センター", "area": "700", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F13", "label": "南大東村保健センター", "area": "379", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F14", "label": "南大東村エコセンター", "area": "320", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "F15", "label": "旧空港施設（ターミナルビル）", "area": "186", "kind": "屋内", "project": "南大東村", "target": "◯", "note": ""}, {"name": "other", "label": "その他（一覧にない施設）", "area": "", "kind": "", "project": "", "target": "", "note": ""}], "fixtures": [{"name": "FL20x1_G", "label": "直管20形×1（グロー）", "watt": "24", "shape": "line"}, {"name": "FL20x2_G", "label": "直管20形×2（グロー）", "watt": "46", "shape": "line"}, {"name": "FL40x1_G", "label": "直管40形×1（グロー）", "watt": "44", "shape": "line"}, {"name": "FL40x2_G", "label": "直管40形×2（グロー）", "watt": "86", "shape": "line"}, {"name": "FLR40x1_R", "label": "直管40形×1（ラピッド）", "watt": "48", "shape": "line"}, {"name": "FLR40x2_R", "label": "直管40形×2（ラピッド）", "watt": "88", "shape": "line"}, {"name": "FHF32x1_H", "label": "Hf32形×1（高出力）", "watt": "50", "shape": "line"}, {"name": "FHF32x2_H", "label": "Hf32形×2（高出力）", "watt": "90", "shape": "line"}, {"name": "FHF32x2_S", "label": "Hf32形×2（定格出力）", "watt": "66", "shape": "line"}, {"name": "FDL27x1", "label": "コンパクト形ダウンライト FDL27×1", "watt": "30", "shape": "round"}, {"name": "FDL27x2", "label": "コンパクト形ダウンライト FDL27×2", "watt": "60", "shape": "round"}, {"name": "IL60_DL", "label": "白熱ダウンライト 60W", "watt": "60", "shape": "round"}, {"name": "FCL30_32", "label": "環形 FCL30+32", "watt": "66", "shape": "round"}, {"name": "HF250", "label": "水銀灯 250W", "watt": "265", "shape": "high"}, {"name": "HF400", "label": "水銀灯 400W", "watt": "420", "shape": "high"}, {"name": "EXIT_FL", "label": "誘導灯（蛍光灯）", "watt": "22", "shape": "line"}, {"name": "LED_EXIST", "label": "既設LED（更新対象外）", "watt": "0", "shape": "line"}, {"name": "MH400_FL", "label": "メタルハライド投光器 400W", "watt": "430", "shape": "high"}, {"name": "MH1000_FL", "label": "メタルハライド投光器 1kW", "watt": "1060", "shape": "high"}, {"name": "HL500_FL", "label": "ハロゲン投光器 500W", "watt": "500", "shape": "high"}, {"name": "NH360", "label": "高圧ナトリウム灯 360W", "watt": "380", "shape": "high"}, {"name": "EMG_IL", "label": "非常用照明（白熱）", "watt": "30", "shape": "round"}, {"name": "OTHER", "label": "その他（特記に記入）", "watt": "", "shape": "line"}], "rules": {"FL20x1_G|direct": {"led_code": "仮_LED-B20-1L-D", "led_watt": "10"}, "FL20x1_G|recessed": {"led_code": "仮_LED-B20-1L-R", "led_watt": "10"}, "FL20x1_G|pendant": {"led_code": "仮_LED-B20-1L-P", "led_watt": "10"}, "FL20x1_G|wall": {"led_code": "仮_LED-B20-1L-W", "led_watt": "10"}, "FL20x1_G|pole": {"led_code": "仮_LED-B20-1L-PL", "led_watt": "10"}, "FL20x1_G|stand": {"led_code": "仮_LED-B20-1L-S", "led_watt": "10"}, "FL20x2_G|direct": {"led_code": "仮_LED-B20-2L-D", "led_watt": "19"}, "FL20x2_G|recessed": {"led_code": "仮_LED-B20-2L-R", "led_watt": "19"}, "FL20x2_G|pendant": {"led_code": "仮_LED-B20-2L-P", "led_watt": "19"}, "FL20x2_G|wall": {"led_code": "仮_LED-B20-2L-W", "led_watt": "19"}, "FL20x2_G|pole": {"led_code": "仮_LED-B20-2L-PL", "led_watt": "19"}, "FL20x2_G|stand": {"led_code": "仮_LED-B20-2L-S", "led_watt": "19"}, "FL40x1_G|direct": {"led_code": "仮_LED-B40-2500-D", "led_watt": "18"}, "FL40x1_G|recessed": {"led_code": "仮_LED-B40-2500-R", "led_watt": "18"}, "FL40x1_G|pendant": {"led_code": "仮_LED-B40-2500-P", "led_watt": "18"}, "FL40x1_G|wall": {"led_code": "仮_LED-B40-2500-W", "led_watt": "18"}, "FL40x1_G|pole": {"led_code": "仮_LED-B40-2500-PL", "led_watt": "18"}, "FL40x1_G|stand": {"led_code": "仮_LED-B40-2500-S", "led_watt": "18"}, "FL40x2_G|direct": {"led_code": "仮_LED-B40-5200-D", "led_watt": "33"}, "FL40x2_G|recessed": {"led_code": "仮_LED-B40-5200-R", "led_watt": "33"}, "FL40x2_G|pendant": {"led_code": "仮_LED-B40-5200-P", "led_watt": "33"}, "FL40x2_G|wall": {"led_code": "仮_LED-B40-5200-W", "led_watt": "33"}, "FL40x2_G|pole": {"led_code": "仮_LED-B40-5200-PL", "led_watt": "33"}, "FL40x2_G|stand": {"led_code": "仮_LED-B40-5200-S", "led_watt": "33"}, "FLR40x1_R|direct": {"led_code": "仮_LED-B40-2500-D", "led_watt": "18"}, "FLR40x1_R|recessed": {"led_code": "仮_LED-B40-2500-R", "led_watt": "18"}, "FLR40x1_R|pendant": {"led_code": "仮_LED-B40-2500-P", "led_watt": "18"}, "FLR40x1_R|wall": {"led_code": "仮_LED-B40-2500-W", "led_watt": "18"}, "FLR40x1_R|pole": {"led_code": "仮_LED-B40-2500-PL", "led_watt": "18"}, "FLR40x1_R|stand": {"led_code": "仮_LED-B40-2500-S", "led_watt": "18"}, "FLR40x2_R|direct": {"led_code": "仮_LED-B40-5200-D", "led_watt": "33"}, "FLR40x2_R|recessed": {"led_code": "仮_LED-B40-5200-R", "led_watt": "33"}, "FLR40x2_R|pendant": {"led_code": "仮_LED-B40-5200-P", "led_watt": "33"}, "FLR40x2_R|wall": {"led_code": "仮_LED-B40-5200-W", "led_watt": "33"}, "FLR40x2_R|pole": {"led_code": "仮_LED-B40-5200-PL", "led_watt": "33"}, "FLR40x2_R|stand": {"led_code": "仮_LED-B40-5200-S", "led_watt": "33"}, "FHF32x1_H|direct": {"led_code": "仮_LED-B40-3200-D", "led_watt": "23"}, "FHF32x1_H|recessed": {"led_code": "仮_LED-B40-3200-R", "led_watt": "23"}, "FHF32x1_H|pendant": {"led_code": "仮_LED-B40-3200-P", "led_watt": "23"}, "FHF32x1_H|wall": {"led_code": "仮_LED-B40-3200-W", "led_watt": "23"}, "FHF32x1_H|pole": {"led_code": "仮_LED-B40-3200-PL", "led_watt": "23"}, "FHF32x1_H|stand": {"led_code": "仮_LED-B40-3200-S", "led_watt": "23"}, "FHF32x2_H|direct": {"led_code": "仮_LED-B40-6900-D", "led_watt": "45"}, "FHF32x2_H|recessed": {"led_code": "仮_LED-B40-6900-R", "led_watt": "45"}, "FHF32x2_H|pendant": {"led_code": "仮_LED-B40-6900-P", "led_watt": "45"}, "FHF32x2_H|wall": {"led_code": "仮_LED-B40-6900-W", "led_watt": "45"}, "FHF32x2_H|pole": {"led_code": "仮_LED-B40-6900-PL", "led_watt": "45"}, "FHF32x2_H|stand": {"led_code": "仮_LED-B40-6900-S", "led_watt": "45"}, "FHF32x2_S|direct": {"led_code": "仮_LED-B40-5200-D", "led_watt": "33"}, "FHF32x2_S|recessed": {"led_code": "仮_LED-B40-5200-R", "led_watt": "33"}, "FHF32x2_S|pendant": {"led_code": "仮_LED-B40-5200-P", "led_watt": "33"}, "FHF32x2_S|wall": {"led_code": "仮_LED-B40-5200-W", "led_watt": "33"}, "FHF32x2_S|pole": {"led_code": "仮_LED-B40-5200-PL", "led_watt": "33"}, "FHF32x2_S|stand": {"led_code": "仮_LED-B40-5200-S", "led_watt": "33"}, "FDL27x1|direct": {"led_code": "仮_LED-DL100-D", "led_watt": "10"}, "FDL27x1|recessed": {"led_code": "仮_LED-DL100-R", "led_watt": "10"}, "FDL27x1|pendant": {"led_code": "仮_LED-DL100-P", "led_watt": "10"}, "FDL27x1|wall": {"led_code": "仮_LED-DL100-W", "led_watt": "10"}, "FDL27x1|pole": {"led_code": "仮_LED-DL100-PL", "led_watt": "10"}, "FDL27x1|stand": {"led_code": "仮_LED-DL100-S", "led_watt": "10"}, "FDL27x2|direct": {"led_code": "仮_LED-DL150-D", "led_watt": "16"}, "FDL27x2|recessed": {"led_code": "仮_LED-DL150-R", "led_watt": "16"}, "FDL27x2|pendant": {"led_code": "仮_LED-DL150-P", "led_watt": "16"}, "FDL27x2|wall": {"led_code": "仮_LED-DL150-W", "led_watt": "16"}, "FDL27x2|pole": {"led_code": "仮_LED-DL150-PL", "led_watt": "16"}, "FDL27x2|stand": {"led_code": "仮_LED-DL150-S", "led_watt": "16"}, "IL60_DL|direct": {"led_code": "仮_LED-DL60-D", "led_watt": "7"}, "IL60_DL|recessed": {"led_code": "仮_LED-DL60-R", "led_watt": "7"}, "IL60_DL|pendant": {"led_code": "仮_LED-DL60-P", "led_watt": "7"}, "IL60_DL|wall": {"led_code": "仮_LED-DL60-W", "led_watt": "7"}, "IL60_DL|pole": {"led_code": "仮_LED-DL60-PL", "led_watt": "7"}, "IL60_DL|stand": {"led_code": "仮_LED-DL60-S", "led_watt": "7"}, "FCL30_32|direct": {"led_code": "仮_LED-CL8-D", "led_watt": "30"}, "FCL30_32|recessed": {"led_code": "仮_LED-CL8-R", "led_watt": "30"}, "FCL30_32|pendant": {"led_code": "仮_LED-CL8-P", "led_watt": "30"}, "FCL30_32|wall": {"led_code": "仮_LED-CL8-W", "led_watt": "30"}, "FCL30_32|pole": {"led_code": "仮_LED-CL8-PL", "led_watt": "30"}, "FCL30_32|stand": {"led_code": "仮_LED-CL8-S", "led_watt": "30"}, "HF250|direct": {"led_code": "仮_LED-HB-250-D", "led_watt": "90"}, "HF250|recessed": {"led_code": "仮_LED-HB-250-R", "led_watt": "90"}, "HF250|pendant": {"led_code": "仮_LED-HB-250-P", "led_watt": "90"}, "HF250|wall": {"led_code": "仮_LED-HB-250-W", "led_watt": "90"}, "HF250|pole": {"led_code": "仮_LED-HB-250-PL", "led_watt": "90"}, "HF250|stand": {"led_code": "仮_LED-HB-250-S", "led_watt": "90"}, "HF400|direct": {"led_code": "仮_LED-HB-400-D", "led_watt": "150"}, "HF400|recessed": {"led_code": "仮_LED-HB-400-R", "led_watt": "150"}, "HF400|pendant": {"led_code": "仮_LED-HB-400-P", "led_watt": "150"}, "HF400|wall": {"led_code": "仮_LED-HB-400-W", "led_watt": "150"}, "HF400|pole": {"led_code": "仮_LED-HB-400-PL", "led_watt": "150"}, "HF400|stand": {"led_code": "仮_LED-HB-400-S", "led_watt": "150"}, "MH400_FL|direct": {"led_code": "仮_LED-FL-400-D", "led_watt": "150"}, "MH400_FL|recessed": {"led_code": "仮_LED-FL-400-R", "led_watt": "150"}, "MH400_FL|pendant": {"led_code": "仮_LED-FL-400-P", "led_watt": "150"}, "MH400_FL|wall": {"led_code": "仮_LED-FL-400-W", "led_watt": "150"}, "MH400_FL|pole": {"led_code": "仮_LED-FL-400-PL", "led_watt": "150"}, "MH400_FL|stand": {"led_code": "仮_LED-FL-400-S", "led_watt": "150"}, "MH1000_FL|direct": {"led_code": "仮_LED-FL-1000-D", "led_watt": "400"}, "MH1000_FL|recessed": {"led_code": "仮_LED-FL-1000-R", "led_watt": "400"}, "MH1000_FL|pendant": {"led_code": "仮_LED-FL-1000-P", "led_watt": "400"}, "MH1000_FL|wall": {"led_code": "仮_LED-FL-1000-W", "led_watt": "400"}, "MH1000_FL|pole": {"led_code": "仮_LED-FL-1000-PL", "led_watt": "400"}, "MH1000_FL|stand": {"led_code": "仮_LED-FL-1000-S", "led_watt": "400"}, "HL500_FL|direct": {"led_code": "仮_LED-FL-500-D", "led_watt": "100"}, "HL500_FL|recessed": {"led_code": "仮_LED-FL-500-R", "led_watt": "100"}, "HL500_FL|pendant": {"led_code": "仮_LED-FL-500-P", "led_watt": "100"}, "HL500_FL|wall": {"led_code": "仮_LED-FL-500-W", "led_watt": "100"}, "HL500_FL|pole": {"led_code": "仮_LED-FL-500-PL", "led_watt": "100"}, "HL500_FL|stand": {"led_code": "仮_LED-FL-500-S", "led_watt": "100"}, "NH360|direct": {"led_code": "仮_LED-ST-360-D", "led_watt": "100"}, "NH360|recessed": {"led_code": "仮_LED-ST-360-R", "led_watt": "100"}, "NH360|pendant": {"led_code": "仮_LED-ST-360-P", "led_watt": "100"}, "NH360|wall": {"led_code": "仮_LED-ST-360-W", "led_watt": "100"}, "NH360|pole": {"led_code": "仮_LED-ST-360-PL", "led_watt": "100"}, "NH360|stand": {"led_code": "仮_LED-ST-360-S", "led_watt": "100"}, "EMG_IL|direct": {"led_code": "仮_LED-EMG-D", "led_watt": "3"}, "EMG_IL|recessed": {"led_code": "仮_LED-EMG-R", "led_watt": "3"}, "EMG_IL|pendant": {"led_code": "仮_LED-EMG-P", "led_watt": "3"}, "EMG_IL|wall": {"led_code": "仮_LED-EMG-W", "led_watt": "3"}, "EMG_IL|pole": {"led_code": "仮_LED-EMG-PL", "led_watt": "3"}, "EMG_IL|stand": {"led_code": "仮_LED-EMG-S", "led_watt": "3"}, "EXIT_FL|direct": {"led_code": "仮_LED-EXIT-C-D", "led_watt": "3"}, "EXIT_FL|recessed": {"led_code": "仮_LED-EXIT-C-R", "led_watt": "3"}, "EXIT_FL|pendant": {"led_code": "仮_LED-EXIT-C-P", "led_watt": "3"}, "EXIT_FL|wall": {"led_code": "仮_LED-EXIT-C-W", "led_watt": "3"}, "EXIT_FL|pole": {"led_code": "仮_LED-EXIT-C-PL", "led_watt": "3"}, "EXIT_FL|stand": {"led_code": "仮_LED-EXIT-C-S", "led_watt": "3"}, "LED_EXIST|direct": {"led_code": "（対象外）", "led_watt": "0"}, "LED_EXIST|recessed": {"led_code": "（対象外）", "led_watt": "0"}, "LED_EXIST|pendant": {"led_code": "（対象外）", "led_watt": "0"}, "LED_EXIST|wall": {"led_code": "（対象外）", "led_watt": "0"}, "LED_EXIST|pole": {"led_code": "（対象外）", "led_watt": "0"}, "LED_EXIST|stand": {"led_code": "（対象外）", "led_watt": "0"}}, "hours": {"office": {"hours_day": "10", "days_year": "245"}, "meeting": {"hours_day": "4", "days_year": "245"}, "classroom": {"hours_day": "8", "days_year": "200"}, "corridor": {"hours_day": "12", "days_year": "245"}, "stairs": {"hours_day": "12", "days_year": "245"}, "toilet": {"hours_day": "10", "days_year": "245"}, "storage": {"hours_day": "1", "days_year": "245"}, "machine": {"hours_day": "1", "days_year": "365"}, "locker": {"hours_day": "3", "days_year": "245"}, "pantry": {"hours_day": "3", "days_year": "245"}, "entrance": {"hours_day": "12", "days_year": "245"}, "gym": {"hours_day": "6", "days_year": "300"}, "parking": {"hours_day": "24", "days_year": "365"}, "outdoor": {"hours_day": "12", "days_year": "365"}, "other": {"hours_day": "8", "days_year": "245"}}};
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.6.0";
 
 /* ---------------- 共通 ---------------- */
 const $ = s => document.querySelector(s);
@@ -99,6 +138,43 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xx
 const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
 const C = M.choices;
+/* v1.6.0：階は地下5階〜地上5階（＋屋上・屋外）。古い記録の階（6F など）はそのまま表示される */
+C.floors = {"B5": "B5", "B4": "B4", "B3": "B3", "B2": "B2", "B1": "B1", "1F": "1F", "2F": "2F", "3F": "3F", "4F": "4F", "5F": "5F", "RF": "屋上（RF）", "OUT": "屋外"};
+const FLOOR_ORDER = ["B5", "B4", "B3", "B2", "B1", "1F", "2F", "3F", "4F", "5F", "RF", "OUT"];
+Object.assign(C.count_methods, {unit: "連結型（列×ユニット）", pole: "照明柱（本数×灯数）"});
+C.h_bands = {low: "3.9m未満", high: "3.9m以上（高所）"};
+C.certainty = {A: "A 図面・銘板どおり", B: "B 読み取りに疑問", C: "C 推定"};
+C.sheet_checks = {match: "一致", qty_diff: "台数違い", type_diff: "器具違い", removed: "撤去・なし", led_done: "LED済", added: "増設"};
+/* 器具タイプの追加（南大東村・伊是名村の図面に出てきたもの）。W・LED候補は仮値 */
+const ADD_FX = [
+  ["MH250_DL", "メタルハライド 250W（埋込・昇降装置付）", "270", "high", "仮_LED-HB-250", "90"],
+  ["MH400_DL", "メタルハライド 400W（埋込・昇降装置付）", "430", "high", "仮_LED-HB-400", "150"],
+  ["MH400_HB", "メタルハライド 400W（高天井・吊下）", "430", "high", "仮_LED-HB-400", "150"],
+  ["FPL36x3", "コンパクト形 FPL36×3（埋込ルーバー）", "115", "line", "仮_LED-SQ-3", "40"],
+  ["FL20x5_SQ", "直管20形×5（埋込スクエア）", "110", "line", "仮_LED-SQ-5", "40"],
+  ["FL30x1", "直管30形×1", "37", "line", "仮_LED-B30-1L", "15"],
+  ["FL15x1", "直管15形×1", "19", "line", "仮_LED-B15-1L", "8"],
+  ["FCL20_WP", "環形 FCL20（防雨直付）", "24", "round", "仮_LED-CL-WP-S", "10"],
+  ["FCL30_WP", "環形 FCL30（防雨直付）", "33", "round", "仮_LED-CL-WP-M", "15"],
+  ["FCL40_WP", "環形 FCL40（防雨直付）", "43", "round", "仮_LED-CL-WP-L", "20"],
+  ["FDL13", "コンパクト形ダウンライト FDL13", "15", "round", "仮_LED-DL60", "7"],
+  ["FDL18", "コンパクト形ダウンライト FDL18", "21", "round", "仮_LED-DL100", "9"],
+  ["IL40", "白熱 40W（直付・シーリング・ブラケット）", "40", "round", "仮_LED-BULB40", "5"],
+  ["IL60", "白熱 60W（直付・シーリング・ブラケット）", "60", "round", "仮_LED-BULB60", "7"],
+  ["FL40x1_BB", "黒板灯 FL40×1", "44", "line", "仮_LED-BB40", "18"],
+  ["FL40_HEAT", "高温用（厨房フード内）FL40×1", "44", "line", "仮_LED-HEAT40", "18"],
+  ["BORDER_IL", "ボーダーライト（電球・1ユニット。Wは銘板）", "", "line", "仮_LED-BORDER", ""],
+  ["SPOT500", "舞台スポット 500W", "500", "round", "仮_LED-SPOT", "150"],
+  ["POLE_HID", "照明柱の投光器（HID・1灯）", "430", "high", "仮_LED-FL-400", "150"],
+  ["NONLIGHT", "照明以外（殺菌灯など・更新対象外）", "", "line", "（対象外）", "0"],
+];
+for (const [name, lab, watt, shape, led, lw] of ADD_FX) {
+  if (!M.fixtures.some(x => x.name === name)) M.fixtures.splice(M.fixtures.length - 1, 0, {name, label: lab, watt, shape});
+  const SUF = {direct: "D", recessed: "R", pendant: "P", wall: "W", pole: "PL", stand: "S"};
+  for (const m of Object.keys(C.mounts)) if (!M.rules[`${name}|${m}`]) M.rules[`${name}|${m}`] = {led_code: led.startsWith("仮_") ? `${led}-${SUF[m]}` : led, led_watt: lw};
+}
+/* 階の並び：地下（深い順）→地上（低い順）→屋上→PH→屋外。古い記録の 6F〜15F も数字の順に並ぶ */
+const floorIdx = f => { let m; f = String(f || ""); if ((m = f.match(/^B(\d+)$/))) return 100 - +m[1]; if ((m = f.match(/^(\d+)F$/))) return 100 + +m[1]; return {RF: 300, PH: 301, OUT: 302}[f] ?? 400; };
 const label = (list, code) => (C[list] && C[list][code]) || code || "";
 const facLabel = code => (M.facilities.find(f => f.name === code) || {}).label || code;
 const facOf = code => M.facilities.find(f => f.name === code) || {};
@@ -140,13 +216,22 @@ async function setting(k, v){ if (v === undefined) { const r = await get("settin
 
 /* ---------------- 計算（フォームと同じ式） ---------------- */
 function calcFixture(f, room){
-  f.fx_qty = f.fx_method === "array" ? (num(f.fx_cols) || 0) * (num(f.fx_rows) || 0) : (num(f.fx_qty_in) || 0);
+  f.fx_qty = f.fx_method === "array" ? (num(f.fx_cols) || 0) * (num(f.fx_rows) || 0)
+    : f.fx_method === "unit" ? (num(f.fx_rows_n) || 0) * (num(f.fx_units) || 0)
+    : f.fx_method === "pole" ? (num(f.fx_poles) || 0) * (num(f.fx_heads) || 0)
+    : (num(f.fx_qty_in) || 0);
+  f.fx_lamps = f.fx_qty * (f.fx_method === "pole" ? 1 : num(f.fx_lamps_per) ?? 1);
+  /* 照合の自動判定：現地で台数を入れたとき（図面の台数のままのときは判定しない）。器具違い・LED化済み・増設は人が選んだまま */
+  if (f.fx_qty_src === "field" && num(f.plan_qty) != null && ["", undefined, "match", "qty_diff", "removed"].includes(f.fx_plan_check))
+    f.fx_plan_check = f.fx_qty === num(f.plan_qty) ? "match" : f.fx_qty === 0 ? "removed" : "qty_diff";
+  if (num(f.fx_height_m) != null) f.fx_hband = num(f.fx_height_m) >= 3.9 ? "high" : "low";
   const m = M.fixtures.find(x => x.name === f.fx_type) || {};
   f.fx_w_old = num(f.fx_w_field) > 0 ? num(f.fx_w_field) : num(m.watt);
   const r = M.rules[`${f.fx_type}|${f.fx_mount}`] || {};
   f.fx_led = r.led_code || ""; f.fx_w_led = num(r.led_watt);
   const h = annualHours(room);
   f.fx_kwh = (f.fx_w_old != null && f.fx_w_led != null && h) ? Math.round((f.fx_w_old - f.fx_w_led) * f.fx_qty * h / 100) / 10 : null;
+  if (f.fx_led_done === "yes" || f.fx_plan_check === "led_done" || f.fx_type === "LED_EXIST" || f.fx_type === "NONLIGHT") { f.fx_led = "（対象外）"; f.fx_w_led = f.fx_w_old; f.fx_kwh = 0; }
   return f;
 }
 const annualHours = r => (num(r.hours_day) || 0) * (num(r.days_year) || 0);
@@ -201,16 +286,117 @@ async function fillThumbs(root){
     img.src = u; img.onclick = () => openViewer(m.id, u);
   }
 }
-function openViewer(id, u){
-  $("#vimg").src = u; $("#viewer").hidden = false;
+/* 写真の表示：拡大（ボタン・ピンチ）と、ものさしの情報を使った2点の長さ計測 */
+async function openViewer(id, u){
+  const m = await get("media", id), sc = m && m.scale;
+  let z = 1, measuring = false, pts = [];
+  const img = $("#vimg"), box = $("#vbox"), svg = $("#vsvg"), wrap = $("#vwrap"), info = $("#vinfo");
+  img.src = u; svg.innerHTML = ""; box.style.width = "100%"; $("#viewer").hidden = false;
+  const baseInfo = () => sc ? `ものさし：距離 ${sc.dist_m}m・倍率 ×${(+sc.zoom).toFixed(1)}・1ピクセル 約${sc.mm_per_px.toFixed(2)}mm（写真の中心付近・正面の目安）` : "この写真にはものさしの情報がありません（v1.5以前の写真など）";
+  info.textContent = baseInfo();
+  const setZ = (nz, cx, cy) => {
+    nz = Math.max(1, Math.min(8, nz));
+    const r = wrap.getBoundingClientRect();
+    const fx = cx == null ? .5 : (cx - r.left + wrap.scrollLeft) / box.offsetWidth, fy = cy == null ? .5 : (cy - r.top + wrap.scrollTop) / box.offsetHeight;
+    z = nz; box.style.width = `${z * 100}%`;
+    wrap.scrollLeft = fx * box.offsetWidth - (cx == null ? r.width / 2 : cx - r.left);
+    wrap.scrollTop = fy * box.offsetHeight - (cy == null ? r.height / 2 : cy - r.top);
+    $("#vzout").textContent = `－ 縮小（×${z.toFixed(1)}）`;
+  };
+  $("#vzin").onclick = () => setZ(z * 1.5);
+  $("#vzout").onclick = () => setZ(z / 1.5);
+  $("#vzout").textContent = "－ 縮小（×1.0）";
+  let pd = 0, pz = 1;
+  wrap.ontouchstart = e => { if (e.touches.length === 2) { pd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pz = z; } };
+  wrap.ontouchmove = e => { if (e.touches.length === 2 && pd) { e.preventDefault(); const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); setZ(pz * d / pd, (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); } };
+  wrap.ontouchend = () => { pd = 0; };
+  img.ondblclick = e => { if (measuring || pts.length) return; setZ(z > 1 ? 1 : 3, e.clientX, e.clientY); };
+  const draw = () => {
+    const W = img.naturalWidth, H = img.naturalHeight; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const u2 = Math.max(W, H) / 400;
+    svg.innerHTML = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${4 * u2}" fill="none" stroke="#ff0" stroke-width="${u2}"/>`).join("") +
+      (pts.length === 2 ? `<line x1="${pts[0][0]}" y1="${pts[0][1]}" x2="${pts[1][0]}" y2="${pts[1][1]}" stroke="#ff0" stroke-width="${u2}"/>` : "");
+  };
+  $("#vmeasure").onclick = () => {
+    if (!sc) return toast("この写真には、ものさしの情報がありません");
+    measuring = true; pts = []; draw(); info.textContent = "測りたい物の両端を、順にタップしてください（拡大してからでも測れます）";
+  };
+  img.onclick = e => {
+    if (!measuring) return;
+    const r = img.getBoundingClientRect();
+    const p = [(e.clientX - r.left) / r.width * img.naturalWidth, (e.clientY - r.top) / r.height * img.naturalHeight];
+    if (pts.length === 1 && Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) < img.naturalWidth / 200) return;   // 同じ場所の2回目（ダブルタップ）は無視
+    pts.push(p); draw();
+    if (pts.length === 2) {
+      measuring = false;
+      const mm = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) * sc.mm_per_px;
+      info.textContent = `測った長さ：約 ${fmtLen(mm)}（目安。距離の設定と、物が正面にあるかで変わります）`;
+    }
+  };
   $("#vdel").onclick = async () => { if (!confirm("この写真を削除しますか？（元に戻せません）")) return; await del("media", id); $("#viewer").hidden = true; route(); };
-  $("#vclose").onclick = () => $("#viewer").hidden = true;
+  $("#vclose").onclick = () => { $("#viewer").hidden = true; measuring = false; };
 }
 
-/* ---------------- カメラ（連続撮影） ---------------- */
+/* ---------------- カメラ（連続撮影・ズーム・ものさし） ---------------- */
+/* 写真の左下に「ものさし」を焼き込む。
+   1ピクセルの長さ（mm）＝ 2 × 距離 × tan(画角/2) ÷ 倍率 ÷ 写真の長辺のピクセル数
+   画角は端末ごとに「ものさし校正」で合わせる（初期値 66°。スマホの標準カメラの一般的な値）。
+   ものさしは、写真の中心付近で、レンズの向きに直角な面にあるものの大きさの目安。 */
 let STREAM = null;
+const CAM = {zoom: 1, hw: false, min: 1, max: 1, dist: 2, hfov: 66, calibrated: false};
+const DISTS = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 7, 10, 15, 20];
+const NICE = [5, 10, 20, 50, 100, 200, 300, 500, 1000, 2000, 3000, 5000, 10000, 20000];
+function mmPerPx(longPx, zoom, dist, hfov){ return 2 * dist * 1000 * Math.tan(hfov * Math.PI / 360) / (zoom || 1) / longPx; }
+function fmtLen(mm){ return mm >= 1000 ? `${+(mm / 1000).toFixed(2)} m` : mm >= 10 ? `${+(mm / 10).toFixed(1)} cm` : `${Math.round(mm)} mm`; }
+/** 写真（キャンバス）の左下にものさしを描く。sc＝{mm_per_px, dist_m, zoom, hfov, src} */
+function drawRuler(cv, sc){
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, u = Math.max(W, H) / 1000;
+  const target = W * 0.28 * sc.mm_per_px;
+  let len = NICE[0]; for (const n of NICE) if (n <= target) len = n;
+  const bar = len / sc.mm_per_px, m = 14 * u, bh = 10 * u, fs = Math.round(15 * u);
+  const x0 = m + 8 * u, y0 = H - m - 34 * u;
+  ctx.save();
+  const cap = `距離 ${sc.dist_m}m・倍率 ×${(+sc.zoom).toFixed(1)}・画角 ${sc.hfov}°${sc.calibrated ? "（校正済）" : "（仮）"}${sc.src === "file" ? "・標準カメラ" : ""}`;
+  ctx.font = `${Math.round(fs * 0.8)}px sans-serif`; const cw = ctx.measureText(cap).width;
+  ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(m, y0 - fs * 1.5 - 6 * u, Math.max(bar + fs * 2.5, cw) + 16 * u, bh + fs * 2.4 + 20 * u);
+  const seg = len >= 100 ? 10 : 5;
+  for (let i = 0; i < seg; i++) { ctx.fillStyle = i % 2 ? "#000" : "#fff"; ctx.fillRect(x0 + bar * i / seg, y0, bar / seg, bh); }
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = Math.max(1, u); ctx.strokeRect(x0, y0, bar, bh);
+  ctx.fillStyle = "#fff"; ctx.font = `bold ${fs}px sans-serif`; ctx.textBaseline = "bottom";
+  for (let i = 0; i <= seg; i++) { const x = x0 + bar * i / seg; ctx.fillRect(x - u / 2, y0 - (i % (seg / 2) === 0 ? 7 : 4) * u, u, (i % (seg / 2) === 0 ? 7 : 4) * u); }
+  ctx.textAlign = "left"; ctx.fillText("0", x0 - fs * 0.3, y0 - 8 * u);
+  ctx.textAlign = "center"; ctx.fillText(fmtLen(len / 2), x0 + bar / 2, y0 - 8 * u);
+  ctx.textAlign = "left"; ctx.fillText(fmtLen(len), x0 + bar - fs * 0.4, y0 - 8 * u);
+  ctx.font = `${Math.round(fs * 0.8)}px sans-serif`; ctx.textBaseline = "top";
+  ctx.fillText(cap, x0, y0 + bh + 6 * u);
+  ctx.restore();
+}
+async function camLoad(){
+  CAM.dist = num(await setting("cam_dist")) || 2;
+  const hf = num(await setting("cam_hfov")); CAM.hfov = hf || 66; CAM.calibrated = !!hf;
+}
+function camRulerPrev(){
+  const v = $("#video"); if (!v.videoWidth) return;
+  const L = Math.max(v.videoWidth, v.videoHeight), mpp = mmPerPx(L, CAM.zoom, CAM.dist, CAM.hfov);
+  $("#rulerprev").textContent = `ものさし：写る範囲の長辺 約${fmtLen(L * mpp)}（距離${CAM.dist}m・×${CAM.zoom.toFixed(1)}${CAM.calibrated ? "・校正済" : "・画角は仮"}）`;
+}
+async function setZoom(z){
+  z = Math.max(1, Math.min(CAM.hw ? CAM.max : 8, Math.round(z * 10) / 10));
+  CAM.zoom = z;
+  const t = STREAM && STREAM.getVideoTracks()[0];
+  if (CAM.hw && t) {
+    try { await t.applyConstraints({advanced: [{zoom: Math.max(CAM.min, z)}]}); const real = (t.getSettings() || {}).zoom; if (real) CAM.zoom = z = Math.round(real * 10) / 10; $("#video").style.transform = ""; }
+    catch (e) { CAM.hw = false; $("#video").style.transform = `scale(${z})`; }   // 端末ズームが効かないときは画面ズームに切り替え
+  }
+  else $("#video").style.transform = `scale(${z})`;
+  $("#zlab").textContent = `×${z.toFixed(1)}`; camRulerPrev();
+}
+function fillDist(){
+  $("#cdist").innerHTML = DISTS.map(d => `<option value="${d}" ${d === CAM.dist ? "selected" : ""}>距離 ${d}m</option>`).join("") + (DISTS.includes(CAM.dist) ? "" : `<option value="${CAM.dist}" selected>距離 ${CAM.dist}m</option>`) + `<option value="input">距離を入力…</option>`;
+}
 async function openCamera(parent, questions, startQ){
   let q = startQ || questions[0][0], n = 0;
+  await camLoad();
   const tags = $("#camtags");
   tags.innerHTML = questions.map(([c, l]) => `<button data-q="${c}" class="${c === q ? "on" : ""}">${esc(l)}</button>`).join("");
   tags.onclick = e => { const b = e.target.closest("button"); if (!b) return; q = b.dataset.q; tags.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
@@ -223,40 +409,97 @@ async function openCamera(parent, questions, startQ){
     return pickFiles(parent, q);
   }
   const v = $("#video"); v.srcObject = STREAM; await v.play().catch(() => {});
-  $("#cam").hidden = false;
+  const tr = STREAM.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+  CAM.hw = !!(cap.zoom && cap.zoom.max > 1); CAM.min = CAM.hw ? cap.zoom.min || 1 : 1; CAM.max = CAM.hw ? Math.min(cap.zoom.max, 10) : 8;
+  CAM.zoom = 1; v.style.transform = ""; $("#zlab").textContent = "×1.0";
+  fillDist();
+  $("#cdist").onchange = async e => {
+    let d = e.target.value;
+    if (d === "input") { d = prompt("対象までの距離（m）を入力してください。天井の器具なら「天井高 − 目の高さ」が目安です。", CAM.dist); if (!num(d)) { e.target.value = CAM.dist; return; } }
+    CAM.dist = +d; await setting("cam_dist", CAM.dist); camRulerPrev();
+    fillDist();
+  };
+  $("#zin").onclick = () => setZoom(CAM.zoom * 1.25);
+  $("#zout").onclick = () => setZoom(CAM.zoom / 1.25);
+  // ピンチでズーム
+  const wv = $("#wrapv"); let pd = 0, pz = 1;
+  wv.ontouchstart = e => { if (e.touches.length === 2) { pd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pz = CAM.zoom; } };
+  wv.ontouchmove = e => { if (e.touches.length === 2 && pd) { e.preventDefault(); const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); setZoom(pz * d / pd); } };
+  wv.ontouchend = () => { pd = 0; };
+  $("#ccal").onclick = () => calibrate(v);
+  $("#calib").innerHTML = "";
+  $("#cam").hidden = false; setTimeout(camRulerPrev, 500);
   $("#shutter").onclick = async () => {
     if (!v.videoWidth) return;
-    const s = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight));
-    const cv = document.createElement("canvas"); cv.width = Math.round(v.videoWidth * s); cv.height = Math.round(v.videoHeight * s);
-    cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+    // 画面のズーム（端末のズームがないときは中央を切り出す）
+    const dz = CAM.hw ? 1 : CAM.zoom;
+    const sw = v.videoWidth / dz, sh = v.videoHeight / dz, sx = (v.videoWidth - sw) / 2, sy = (v.videoHeight - sh) / 2;
+    const k = Math.min(1920 / Math.max(sw, sh), dz);   // 長辺は最大1920px。画面ズームの拡大は元の画素の範囲まで
+    const cv = document.createElement("canvas"); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+    cv.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+    const scale = {mm_per_px: mmPerPx(Math.max(cv.width, cv.height), CAM.zoom, CAM.dist, CAM.hfov), dist_m: CAM.dist, zoom: +CAM.zoom.toFixed(2), zoom_kind: CAM.hw ? "端末" : "画面", hfov: CAM.hfov, calibrated: CAM.calibrated, src: "camera"};
+    drawRuler(cv, scale);
     const f = $("#flash"); f.style.opacity = .8; setTimeout(() => f.style.opacity = 0, 120);
     const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .85));
-    await put("media", {id: uuid(), parent, question: q, blob, mime: "image/jpeg", taken_at: now()});
+    await put("media", {id: uuid(), parent, question: q, blob, mime: "image/jpeg", taken_at: now(), scale});
     n++; count(); $("#camlast").src = URL.createObjectURL(blob);
     if (navigator.vibrate) navigator.vibrate(30);
   };
   $("#camdone").onclick = () => { closeCamera(); route(); };
 }
-function closeCamera(){ if (STREAM) STREAM.getTracks().forEach(t => t.stop()); STREAM = null; $("#cam").hidden = true; }
+/** ものさし校正：長さの分かる物（A4用紙の長辺 297mm など）を距離を測って写し、両端を画面でタップする */
+async function calibrate(v){
+  const len = num(prompt("長さの分かる物を写します。物の長さ（mm）を入力してください（A4用紙の長辺なら 297）", "297")); if (!len) return;
+  const d = num(prompt("カメラから物までの距離（m）を入力してください（メジャーで測る）", String(CAM.dist))); if (!d) return;
+  toast("画面で物の両端を順にタップしてください");
+  const wv = $("#wrapv"), svg = $("#calib"), pts = [];
+  stopCalib(); svg.innerHTML = "";
+  const onTap = e => {
+    const r = wv.getBoundingClientRect(), cx = r.width / 2, cy = r.height / 2;
+    let x = e.clientX - r.left, y = e.clientY - r.top;
+    svg.insertAdjacentHTML("beforeend", `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#ff0" stroke-width="3"/>`);
+    const dz = CAM.hw ? 1 : CAM.zoom;                        // 画面ズームを戻す
+    x = cx + (x - cx) / dz; y = cy + (y - cy) / dz;
+    const sc = Math.max(r.width / v.videoWidth, r.height / v.videoHeight); // object-fit: cover
+    pts.push([(x - (r.width - v.videoWidth * sc) / 2) / sc, (y - (r.height - v.videoHeight * sc) / 2) / sc]);
+    if (pts.length === 2) {
+      stopCalib();
+      const px = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]);   // 映像の画素での長さ
+      const L = Math.max(v.videoWidth, v.videoHeight), mpp = len / px;
+      const hz = CAM.hw ? CAM.zoom : 1;                                   // 端末ズーム中は映像自体が拡大されている
+      const hf = Math.round(2 * Math.atan(mpp * L * hz / (2 * d * 1000)) * 180 / Math.PI * 10) / 10;
+      if (!(hf > 20 && hf < 120)) { toast("うまく測れませんでした。もう一度お試しください"); svg.innerHTML = ""; return; }
+      CAM.hfov = hf; CAM.calibrated = true; CAM.dist = d; setting("cam_hfov", hf); setting("cam_dist", d); fillDist();
+      toast(`画角 ${hf}° に合わせました（この端末に保存）`); camRulerPrev(); setTimeout(() => svg.innerHTML = "", 1500);
+    }
+  };
+  wv.addEventListener("click", onTap); CAM.calTap = onTap;
+}
+function stopCalib(){ if (CAM.calTap) $("#wrapv").removeEventListener("click", CAM.calTap); CAM.calTap = null; }
+function closeCamera(){ stopCalib(); $("#calib").innerHTML = ""; if (STREAM) STREAM.getTracks().forEach(t => t.stop()); STREAM = null; $("#cam").hidden = true; $("#video").style.transform = ""; }
 function pickFiles(parent, q){
   const fi = $("#filein"); fi.value = "";
   fi.onchange = async () => {
+    await camLoad();
     for (const file of fi.files) {
-      const blob = await shrink(file);
-      await put("media", {id: uuid(), parent, question: q, blob, mime: "image/jpeg", taken_at: now()});
+      const {blob, scale} = await shrink(file, true);
+      await put("media", {id: uuid(), parent, question: q, blob, mime: "image/jpeg", taken_at: now(), ...(scale ? {scale} : {})});
     }
     toast(`${fi.files.length}枚を保存しました`); route();
   };
   fi.click();
 }
-async function shrink(file){
+async function shrink(file, ruler){
   try {
     const bmp = await createImageBitmap(file, {imageOrientation: "from-image"});
     const s = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
     const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
     cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-    return await new Promise(r => cv.toBlob(r, "image/jpeg", .85));
-  } catch (e) { return file; }
+    let scale = null;
+    if (ruler) { scale = {mm_per_px: mmPerPx(Math.max(cv.width, cv.height), 1, CAM.dist, CAM.hfov), dist_m: CAM.dist, zoom: 1, zoom_kind: "不明（標準カメラ。1倍と仮定）", hfov: CAM.hfov, calibrated: CAM.calibrated, src: "file"}; drawRuler(cv, scale); }
+    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .85));
+    return ruler ? {blob, scale} : blob;
+  } catch (e) { return ruler ? {blob: file, scale: null} : file; }
 }
 
 /* ---------------- 位置・音声 ---------------- */
@@ -495,21 +738,23 @@ async function viewFacility(fac){
   setHeader(facLabel(fac), "#/");
   const mains = (await all("main")).filter(r => r.building === fac);
   const plan = await getPlan(fac);
-  const floors = [...new Set([...mains.map(r => r.floor), ...(plan ? plan.rooms.map(r => r.floor || "1F") : [])])].sort((a, b) => Object.keys(C.floors).indexOf(a) - Object.keys(C.floors).indexOf(b));
+  const floors = [...new Set([...mains.map(r => r.floor), ...(plan ? plan.rooms.map(r => r.floor || "1F") : [])])].sort((a, b) => floorIdx(a) - floorIdx(b));
   const sites = mains.filter(r => r.rec_type === "site");
   app.innerHTML = `
   ${facOf(fac).note ? `<div class="warn">${esc(facOf(fac).note)}</div>` : ""}
   ${plan ? `<div class="ok">図面の予定データあり：${plan.rooms.length}室（${esc((plan.source_files || []).join("、"))}）</div>` : ""}
+  ${plan && plan.layout ? `<div class="card"><h2>図面（略図）</h2><p class="note">部屋を押すと、調査票の「かんたん入力」がその部屋・その位置で開きます。</p><div class="laywrap" id="faclay"></div><p class="note">${esc(plan.layout.note || "")}</p></div>`
+    : plan ? `<div class="warn">この予定データには略図が入っていません。新しい予定データ（R8.12.20 以降）を、ホームの「図面の予定データを読み込む」で読み込み直してください。</div>` : ""}
+  <a class="btn" href="#/sheet/${fac}" style="text-decoration:none;margin-bottom:12px">📋 調査票（簡易記録）</a>
   <div class="card"><h2>階</h2><div class="list">${floors.map(fl => {
     const rs = mains.filter(r => r.floor === fl && r.rec_type === "room"), fc = mains.find(r => r.floor === fl && r.rec_type === "floor");
     const d = fc && num(fc.door_count); const short = d != null && d > rs.length;
     return `<a href="#/f/${fac}/${encodeURIComponent(fl)}"><span class="t"><b>${esc(label("floors", fl))}</b><small>部屋 ${rs.length}${d != null ? `／扉 ${d}` : ""}</small></span>${short ? `<span class="badge b-warn">漏れ?</span>` : ""}</a>`;
   }).join("") || `<p class="note">まだ階がありません。下のボタンで追加します。</p>`}</div>
   ${fSelect("newfloor", "階を追加", "floors", {})}</div>
-  <div class="card"><h2>現場写真報告（部屋以外の気づき）</h2><div class="list">${sites.map(s => `<a href="#/s/${s.globalid}"><span class="t"><b>${esc(s.site_name || "（場所未入力）")}</b><small>${esc((s.survey_dt || "").replace("T", " ").slice(0, 16))}</small></span></a>`).join("")}</div>
-  <button class="btn sub" id="addsite">＋ 現場写真報告を追加</button></div>`;
+  ${sites.length ? `<div class="card"><h2>以前の現場写真報告（${sites.length}件・閲覧のみ）</h2><div class="list">${sites.map(s => `<a href="#/s/${s.globalid}"><span class="t"><b>${esc(s.site_name || "（場所未入力）")}</b></span></a>`).join("")}</div><p class="note">現場写真報告は v1.6.0 でやめました。部屋以外の器具（外灯・照明柱など）は、調査票の「かんたん入力」で階を「屋外」にして記録します。</p></div>` : ""}`;
   app.querySelector('[data-k="newfloor"]').onchange = e => { if (e.target.value) location.hash = `#/f/${fac}/${encodeURIComponent(e.target.value)}`; };
-  $("#addsite").onclick = async () => { const o = await newMain(fac, "OUT", "site"); location.hash = `#/s/${o.globalid}`; };
+  facLayout(fac, plan, mains);
 }
 
 async function newMain(fac, floor, type){
@@ -547,7 +792,7 @@ async function viewFloor(fac, floor){
     for (const pf of pr.fixtures) {
       const f = {globalid: uuid(), parentglobalid: o.globalid, created: now(), fx_method: "each", fx_lit: "lit",
         fx_type: pf.fx_type_guess || "", fx_qty_in: String(pf.qty ?? ""), fx_model: pf.model || "",
-        plan_symbol: pf.symbol, plan_model: pf.model || "", plan_qty: pf.qty, plan_lamp: pf.lamp || "", plan_certainty: pf.certainty || ""};
+        plan_symbol: pf.symbol, plan_model: pf.model || "", plan_qty: pf.qty, plan_lamp: pf.lamp || "", plan_certainty: pf.certainty || "", fx_symbol: pf.symbol || "", fx_qty_src: "plan"};
       calcFixture(f, o); await put("fixtures", f);
     }
     location.hash = `#/r/${o.globalid}`;
@@ -647,23 +892,31 @@ async function viewFixture(gid){
   <div class="card"><h2>写真（連続で撮れます）</h2>${await photoBlock(gid, [["fx_photo", "器具"], ["fx_plate", "銘板"]])}</div>
   <div class="card"><h2>台数</h2>
     ${fChips("fx_method", "数え方", "count_methods", f)}
-    <div id="qtybox">${f.fx_method === "array" ? `<div class="grid2"><div>${fStep("fx_cols", "列", f)}</div><div>${fStep("fx_rows", "行", f)}</div></div>` : fStep("fx_qty_in", "台数", f)}</div>
+    <div id="qtybox">${f.fx_method === "array" ? `<div class="grid2"><div>${fStep("fx_cols", "列", f)}</div><div>${fStep("fx_rows", "行", f)}</div></div>${fStep("fx_lamps_per", "1台の灯数（蛍光灯の本数など）", f)}`
+      : f.fx_method === "unit" ? `<div class="grid2"><div>${fStep("fx_rows_n", "列の数", f)}</div><div>${fStep("fx_units", "1列のユニット数", f)}</div></div>${fStep("fx_lamps_per", "1ユニットの灯数（銘板の「×9灯」など）", f)}<p class="note">台数＝列×ユニット。ユニットの数は銘板ラベルの数・区画の数で数えます。</p>`
+      : f.fx_method === "pole" ? `<div class="grid2"><div>${fStep("fx_poles", "柱の本数", f)}</div><div>${fStep("fx_heads", "柱1本の灯数", f)}</div></div><div class="grid2"><div>${fText("fx_pole_no", "柱番号（例：P1〜P4）", f)}</div><div>${fText("fx_pole_h", "柱の高さ（m）", f, {type: "number"})}</div></div><p class="note">柱ごとに写真を撮ってください（灯数が分かる向きで）。</p>`
+      : `${fStep("fx_qty_in", "台数", f)}${fStep("fx_lamps_per", "1台の灯数（蛍光灯の本数など）", f)}`}</div>
     <div class="calc" id="res"></div></div>
   <div class="card"><h2>種類・仕様</h2>
     ${fSelect("fx_shape", "形状", "shapes", f)}${fChips("fx_mount", "取付方法", "mounts", f)}${fSelect("fx_lamp_kind", "ランプ区分", "lamp_kinds", f)}
     ${fText("fx_lamp_spec", "ランプ仕様（形式・色・灯数）", f, {ph: "例：FLR40S・W/M-36 ×2灯"})}
     ${fText("fx_model", "メーカー・型番（読めなければ空欄）", f)}${fText("fx_w_field", "銘板の消費電力（W/台）", f, {type: "number"})}
     ${fChips("fx_lit", "点灯状況", "lit_states", f)}</div>
+  <div class="card"><h2>確認・区分</h2>
+    ${fText("fx_symbol", "図面の記号（あれば）", f, {ph: "例：A、B、Ⓔ"})}
+    ${fChips("fx_led_done", "LED化済み", "yn3", f)}${fChips("fx_portable", "可搬型（コンセント差し）", "yn3", f)}
+    ${fChips("fx_certainty", "読み取りの確度", "certainty", f)}</div>
   <div class="card"><h2>施工条件</h2>
-    ${fText("fx_height_m", "設置高さ（m）", f, {type: "number"})}${fChips("fx_aerial", "高所作業", "aerial", f)}
+    ${fText("fx_height_m", "設置高さ（m）", f, {type: "number"})}${fChips("fx_hband", "設置高さの区分", "h_bands", f)}${fChips("fx_aerial", "高所作業", "aerial", f)}
     ${fChips("fx_removal", "撤去条件", "removal", f, true)}${fText("fx_removal_note", "撤去条件の補足", f)}</div>
   <div class="card"><h2>老朽度・劣化</h2>${fChips("fx_cond", "老朽度", "conditions", f)}${fChips("fx_defects", "劣化の内容", "defects", f, true)}${fArea("fx_note", "特記", f)}</div>
   <button class="btn red" id="delfx" style="margin-bottom:12px">この器具を削除</button>`;
   bar(`<button class="btn sub" id="dupfx" style="flex:1">同じ器具を追加</button><button class="btn" id="donefx" style="flex:1">部屋に戻る</button>`);
-  const showRes = () => { calcFixture(f, r); $("#res").textContent = `${f.fx_qty}台　既設 ${f.fx_w_old ?? "-"}W → LED候補 ${f.fx_led || "-"}（${f.fx_w_led ?? "-"}W）　年間削減 約${f.fx_kwh ?? "-"}kWh${!f.fx_type ? "　※器具タイプを選んでください" : !f.fx_mount ? "　※取付方法を選ぶとLED候補が出ます" : ""}`; };
+  const showRes = () => { calcFixture(f, r); $("#res").textContent = `${f.fx_qty}台（${f.fx_lamps}灯）　既設 ${f.fx_w_old ?? "-"}W → LED候補 ${f.fx_led || "-"}（${f.fx_w_led ?? "-"}W）　年間削減 約${f.fx_kwh ?? "-"}kWh${!f.fx_type ? "　※器具タイプを選んでください" : !f.fx_mount ? "　※取付方法を選ぶとLED候補が出ます" : ""}`; };
   showRes();
   const save = bindAutosave("fixtures", f);
-  wire(app, f, k => { if (k === "fx_method") { save(); setTimeout(route, 300); return; } showRes(); save(); });
+  wire(app, f, k => { if (["fx_qty_in", "fx_cols", "fx_rows", "fx_rows_n", "fx_units", "fx_poles", "fx_heads", "fx_method"].includes(k)) f.fx_qty_src = "field";
+    if (k === "fx_method") { save(); setTimeout(route, 300); return; } if (k === "fx_height_m" && num(f.fx_height_m) != null) { f.fx_hband = num(f.fx_height_m) >= 3.9 ? "high" : "low"; app.querySelectorAll('[data-chips="fx_hband"] button').forEach(b => b.classList.toggle("on", b.dataset.v === f.fx_hband)); } showRes(); save(); });
   const q = $("#q"), sl = $("#sl");
   const list = () => { const t = q.value.trim(); sl.style.display = (!t && f.fx_type) ? "none" : ""; sl.innerHTML = M.fixtures.filter(x => !t || x.label.includes(t) || x.name.toLowerCase().includes(t.toLowerCase())).map(x => `<button data-n="${x.name}">${esc(x.label)}</button>`).join(""); };
   q.oninput = list; list();
@@ -718,6 +971,285 @@ async function viewSite(gid){
   $("#delsite").onclick = async () => { if (!confirm("この現場写真報告と報告事項・写真をすべて削除します。")) return; await deleteMain(s); location.hash = `#/f/${s.building}`; };
 }
 
+/* ---------------- かんたん入力（部屋名・器具の種類をピクトグラムで・台数を＋−で） ---------------- */
+/* 器具に詳しくない人でも選べるよう、見た目で選ぶ。type＝器具タイプ、mount＝取付の初期値（あとで「詳しく」で直せる） */
+const PG = 'viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"';
+const PICTO = [
+  {k: "fl1", lab: "細長い蛍光灯\n1本", type: "FL40x1_G", mount: "direct", svg: `<path d="M4 18h40"/><rect x="8" y="22" width="32" height="6" rx="3"/>`},
+  {k: "fl2", lab: "細長い蛍光灯\n2本", type: "FL40x2_G", mount: "direct", svg: `<path d="M4 14h40"/><rect x="8" y="18" width="32" height="5" rx="2.5"/><rect x="8" y="27" width="32" height="5" rx="2.5"/>`},
+  {k: "fl20", lab: "短い蛍光灯\n（60cmくらい）", type: "FL20x1_G", mount: "direct", svg: `<path d="M10 18h28"/><rect x="14" y="22" width="20" height="6" rx="3"/>`},
+  {k: "sq", lab: "四角い天井の\n埋め込み", type: "FPL36x3", mount: "recessed", svg: `<path d="M4 12h40"/><rect x="11" y="16" width="26" height="22"/><path d="M11 23h26M11 31h26"/>`},
+  {k: "dl", lab: "天井の丸い穴\n（ダウンライト）", type: "FDL27x1", mount: "recessed", svg: `<path d="M4 14h40"/><path d="M16 14a8 6 0 0 0 16 0"/><path d="M18 26l-4 12M30 26l4 12M24 26v12" stroke-dasharray="2 3"/>`},
+  {k: "ceil", lab: "丸いシーリング\n（輪っか）", type: "FCL30_32", mount: "direct", svg: `<path d="M4 12h40"/><ellipse cx="24" cy="22" rx="16" ry="7"/><ellipse cx="24" cy="22" rx="8" ry="3"/>`},
+  {k: "bulb", lab: "電球\n（はだか・笠）", type: "IL60", mount: "direct", svg: `<path d="M4 8h40M24 8v6"/><path d="M19 14h10v4h-10z"/><circle cx="24" cy="27" r="9"/><path d="M21 27l3 4 3-4"/>`},
+  {k: "wall", lab: "壁の照明\n（ブラケット）", type: "IL40", mount: "wall", svg: `<path d="M8 6v36"/><path d="M8 18h8"/><path d="M16 12h12l4 12H12z"/><path d="M22 30v6M16 30l-3 5M28 30l3 5" stroke-dasharray="2 3"/>`},
+  {k: "wp", lab: "外の丸い灯\n（防水）", type: "FCL30_WP", mount: "wall", svg: `<path d="M8 6v36"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="6"/><path d="M40 10l-3 5M42 20l-4 2" stroke-dasharray="2 2"/>`},
+  {k: "high", lab: "高い天井の\n大きな灯（体育館）", type: "MH400_HB", mount: "pendant", svg: `<path d="M4 6h40M24 6v12"/><path d="M14 30l4-12h12l4 12z"/><path d="M12 30h24"/><path d="M18 35l-3 6M24 35v6M30 35l3 6" stroke-dasharray="2 3"/>`},
+  {k: "flood", lab: "投光器\n（四角い強い灯）", type: "MH400_FL", mount: "wall", svg: `<path d="M6 40h10M11 40V28"/><rect x="11" y="14" width="16" height="14" rx="2" transform="rotate(-20 19 21)"/><path d="M31 12l10-4M32 20l12 0M31 28l10 4" stroke-dasharray="2 3"/>`},
+  {k: "pole", lab: "照明柱\n（ポール）", type: "POLE_HID", mount: "pole", pole: true, svg: `<path d="M24 44V12M18 44h12"/><path d="M14 8h20"/><rect x="12" y="8" width="8" height="6"/><rect x="28" y="8" width="8" height="6"/>`},
+  {k: "emg", lab: "非常灯\n（停電時に点く）", type: "EMG_IL", mount: "recessed", svg: `<path d="M4 10h40"/><path d="M14 10a10 8 0 0 0 20 0"/><path d="M26 22l-5 9h6l-4 9" stroke-width="2.8"/>`},
+  {k: "exit", lab: "誘導灯\n（緑の非常口）", type: "EXIT_FL", mount: "wall", svg: `<rect x="5" y="14" width="38" height="20" rx="2"/><circle cx="17" cy="20" r="2"/><path d="M17 23l-3 6M17 23l3 4 3 1M15 26l-3 1M14 29l-2 3M15 29l3 3"/><path d="M28 18h10v12H28"/>`},
+  {k: "board", lab: "黒板の上の灯", type: "FL40x1_BB", mount: "wall", svg: `<rect x="6" y="22" width="36" height="18"/><path d="M10 14h28l-2 4H12z"/><path d="M12 30h10M12 35h16"/>`},
+  {k: "led", lab: "LED\n（交換ずみ）", type: "LED_EXIST", mount: "direct", led: true, svg: `<path d="M4 16h40"/><rect x="8" y="20" width="32" height="6" rx="3"/><text x="24" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" stroke="none">LED</text>`},
+  {k: "other", lab: "その他\n（書いて入力）", type: "OTHER", mount: "", svg: `<circle cx="24" cy="24" r="16"/><path d="M19 19a5 5 0 1 1 7 5c-2 1-2 2-2 4"/><circle cx="24" cy="33" r="1" fill="currentColor"/>`},
+];
+const pictoOf = type => PICTO.find(p => p.type === type);
+const pictoSvg = (p, sz = 40) => `<svg width="${sz}" height="${sz}" ${PG} aria-hidden="true">${p.svg}</svg>`;
+const ROOM_WORDS = ["事務室", "会議室", "ホール", "廊下", "玄関", "階段", "男子トイレ", "女子トイレ", "多目的トイレ", "湯沸室", "倉庫", "更衣室", "教室", "体育館", "舞台", "機械室", "外壁", "駐車場"];
+const QD0 = {floor: "1F", room: "", picto: "", qty: 1, heads: 2, other: "", memo: "", pos: null, zoom: 1};
+let QD = {...QD0};   // かんたん入力の下書き（続けて入力できるよう、階と部屋名は残す）
+/* 図面のある施設：デフォルメした平面図を押すと、部屋名と押した位置（図の幅・高さに対する割合）を記録する */
+function layoutSvg(lay, recorded, marks){
+  const fs = (w, h, n) => Math.min(26, h * 0.32, w / Math.max(2, n.length) * 1.05);
+  const rooms = lay.rooms.map((r, i) => {
+    const on = QD.room === r.name, done = recorded.has(r.name), out = r.floor === "OUT";
+    const rects = r.rects.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on ? "#cfe0f7" : done ? "#e3f4e6" : out ? "#f3f6ea" : "#fff"}" stroke="${on ? "#1f3864" : "#7a8aa6"}" stroke-width="${on ? 5 : 2}"/>`).join("");
+    const [x, y, w, h] = r.rects.reduce((a, b) => a[2] * a[3] >= b[2] * b[3] ? a : b);
+    const f = fs(w, h, r.name);
+    const txt = f >= 9 ? `<text x="${x + w / 2}" y="${y + h / 2}" font-size="${f.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="#1f3864">${esc(r.name)}</text>` : "";
+    return `<g data-r="${i}">${rects}${txt}</g>`;
+  }).join("");
+  const mk = marks.map(m => `<circle cx="${m.x * lay.w}" cy="${m.y * lay.h}" r="9" fill="#f28c28" stroke="#fff" stroke-width="2"/>`).join("");
+  const cur = QD.pos ? `<g stroke="#d0021b" stroke-width="4"><circle cx="${QD.pos.x * lay.w}" cy="${QD.pos.y * lay.h}" r="14" fill="none"/><path d="M${QD.pos.x * lay.w - 22} ${QD.pos.y * lay.h}h44M${QD.pos.x * lay.w} ${QD.pos.y * lay.h - 22}v44"/></g>` : "";
+  return `<svg id="laysvg" viewBox="-6 -6 ${lay.w + 12} ${lay.h + 12}" style="width:${QD.zoom * 100}%;display:block;font-family:sans-serif">${rooms}${mk}${cur}</svg>`;
+}
+function quickCard(roomNames, plan, recorded, marks){
+  const lay = plan && plan.layout;
+  const names = [...new Set([...roomNames, ...ROOM_WORDS])].slice(0, 40);
+  const p = PICTO.find(x => x.k === QD.picto);
+  return `<div class="card" id="quick"><h2>かんたん入力（部屋・器具の種類・台数）</h2>
+    <p class="note">① 階と部屋 → ② 器具の絵をタッチ → ③ 台数を＋−で → 「追加」。続けて同じ部屋の器具を入れられます。</p>
+    ${lay ? `<label class="f">① 図面から部屋を選ぶ（押した場所が位置として記録されます）</label>
+      <div class="laybar"><button type="button" data-z="1" class="${QD.zoom === 1 ? "on" : ""}">全体</button><button type="button" data-z="2" class="${QD.zoom === 2 ? "on" : ""}">×2</button><button type="button" data-z="3" class="${QD.zoom === 3 ? "on" : ""}">×3</button>
+        <span class="note" style="margin-left:auto"><span style="background:#e3f4e6;padding:0 4px">緑</span>＝記録あり　<span style="color:#f28c28">●</span>＝器具の位置</span></div>
+      <div class="laywrap" id="laywrap">${layoutSvg(lay, recorded, marks)}</div>
+      <p class="note" id="laypos">${QD.pos ? `位置を記録：${esc(QD.room)}（横 ${Math.round(QD.pos.x * 100)}%・縦 ${Math.round(QD.pos.y * 100)}%）` : ""}</p>
+      <p class="note">${esc(lay.note || "")}</p>
+      <label class="f">または階と部屋名を選ぶ</label>` : ""}
+    <label class="f">${lay ? "" : "① "}階</label><div class="chips" id="qfloor">${FLOOR_ORDER.map(f => `<button type="button" data-v="${f}" class="${QD.floor === f ? "on" : ""}">${esc(label("floors", f))}</button>`).join("")}</div>
+    <label class="f">部屋名</label><input id="qroom" list="qrooms" value="${esc(QD.room)}" placeholder="入力するか、下から選ぶ"><datalist id="qrooms">${names.map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+    <div class="chips" id="qroomchips" style="margin-top:6px">${names.slice(0, 24).map(n => `<button type="button" data-v="${esc(n)}" class="${QD.room === n ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
+    <label class="f">② 器具の種類（絵をタッチ）</label>
+    <div class="picto" id="qpicto">${PICTO.map(x => `<button type="button" data-k="${x.k}" class="${QD.picto === x.k ? "on" : ""}">${pictoSvg(x)}<span>${esc(x.lab).replace("\n", "<br>")}</span></button>`).join("")}</div>
+    <div id="qother" ${QD.picto === "other" ? "" : "hidden"}><label class="f">その他の内容</label><input id="qothertxt" value="${esc(QD.other)}" placeholder="例：スポットライト、殺菌灯、足元灯"></div>
+    <label class="f" id="qqlab">③ ${p && p.pole ? "柱の本数" : "台数"}</label>
+    <div class="qstep"><button type="button" data-d="-1">−</button><input id="qqty" type="number" inputmode="numeric" value="${QD.qty}"><button type="button" data-d="1">＋</button></div>
+    <div id="qheads" ${p && p.pole ? "" : "hidden"}><label class="f">柱1本の灯数</label>
+      <div class="qstep"><button type="button" data-h="-1">−</button><input id="qhead" type="number" inputmode="numeric" value="${QD.heads}"><button type="button" data-h="1">＋</button></div></div>
+    <label class="f">メモ（その他・気づいたこと）</label><input id="qmemo" value="${esc(QD.memo)}" placeholder="例：1台不点、ランプなし、カバー割れ">
+    <button class="btn" id="qadd" style="margin-top:14px">＋ 追加</button></div>`;
+}
+function wireQuick(fac, plan, onAdded, recorded, marks){
+  const q = $("#quick"); if (!q) return;
+  const lay = plan && plan.layout;
+  if (lay) {
+    const redraw = () => { $("#laywrap").innerHTML = layoutSvg(lay, recorded, marks); hook(); };
+    const hook = () => $("#laysvg").addEventListener("click", e => {
+      const svg = $("#laysvg"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const hit = lay.rooms.filter(r => r.rects.some(([x, y, w, h]) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h))
+        .sort((a, b) => Math.min(...a.rects.map(r => r[2] * r[3])) - Math.min(...b.rects.map(r => r[2] * r[3])))[0];
+      if (!hit) return toast("部屋の外です。部屋の中を押してください");
+      QD.room = hit.name; QD.floor = hit.floor || "1F";
+      QD.pos = {x: Math.round(Math.min(1, Math.max(0, p.x / lay.w)) * 1000) / 1000, y: Math.round(Math.min(1, Math.max(0, p.y / lay.h)) * 1000) / 1000};
+      $("#qroom").value = QD.room; setOn($("#qroomchips"), QD.room); setOn($("#qfloor"), QD.floor);
+      $("#laypos").textContent = `位置を記録：${QD.room}（横 ${Math.round(QD.pos.x * 100)}%・縦 ${Math.round(QD.pos.y * 100)}%）`;
+      redraw();
+    });
+    hook();
+    q.querySelectorAll("[data-z]").forEach(b => b.onclick = () => { QD.zoom = +b.dataset.z; q.querySelectorAll("[data-z]").forEach(x => x.classList.toggle("on", x === b)); redraw(); });
+  }
+  const setOn = (box, v, attr = "v") => box.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset[attr] === v));
+  $("#qfloor").onclick = e => { const b = e.target.closest("button"); if (!b) return; QD.floor = b.dataset.v; setOn($("#qfloor"), QD.floor); };
+  $("#qroom").oninput = e => { QD.room = e.target.value.trim(); QD.pos = null; setOn($("#qroomchips"), QD.room); };
+  $("#qroomchips").onclick = e => { const b = e.target.closest("button"); if (!b) return; QD.room = b.dataset.v; QD.pos = null; $("#qroom").value = QD.room; setOn($("#qroomchips"), QD.room); };
+  $("#qpicto").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return; QD.picto = b.dataset.k; setOn($("#qpicto"), QD.picto, "k");
+    const p = PICTO.find(x => x.k === QD.picto);
+    $("#qother").hidden = QD.picto !== "other"; $("#qheads").hidden = !p.pole; $("#qqlab").textContent = `③ ${p.pole ? "柱の本数" : "台数"}`;
+    if (QD.picto === "other") $("#qothertxt").focus();
+  };
+  $("#qothertxt").oninput = e => QD.other = e.target.value;
+  $("#qmemo").oninput = e => QD.memo = e.target.value;
+  const qi = $("#qqty"), hi = $("#qhead");
+  q.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { QD.qty = Math.max(0, (num(qi.value) || 0) + (+b.dataset.d)); qi.value = QD.qty; });
+  q.querySelectorAll("[data-h]").forEach(b => b.onclick = () => { QD.heads = Math.max(1, (num(hi.value) || 1) + (+b.dataset.h)); hi.value = QD.heads; });
+  qi.oninput = () => QD.qty = Math.max(0, num(qi.value) || 0); hi.oninput = () => QD.heads = Math.max(1, num(hi.value) || 1);
+  $("#qadd").onclick = async () => {
+    if (!QD.room) return toast("部屋名を入れてください");
+    const p = PICTO.find(x => x.k === QD.picto); if (!p) return toast("器具の絵をタッチしてください");
+    if (p.k === "other" && !QD.other.trim()) return toast("その他の内容を書いてください");
+    const fl = QD.floor || "1F";
+    const mains = await all("main");
+    let r = mains.find(x => x.building === fac && x.floor === fl && x.rec_type === "room" && (x.room_name || "") === QD.room);
+    if (!r) {
+      const n = mains.filter(x => x.building === fac && x.floor === fl && x.rec_type === "room").length;
+      r = await newMain(fac, fl, "room"); Object.assign(r, {room_no: `${fl}-${String(n + 1).padStart(2, "0")}`, room_name: QD.room, room_status: ""});
+      const pr = plan && plan.rooms.find(x => (x.floor || "1F") === fl && x.name === QD.room); if (pr) r.plan_room = pr.name;
+      if (QD.pos) r.layout_pos = QD.pos;
+      await put("main", r);
+    }
+    const note = [p.k === "other" ? `その他：${QD.other.trim()}` : "", QD.memo.trim()].filter(Boolean).join("。");
+    const f = {globalid: uuid(), parentglobalid: r.globalid, created: now(), fx_lit: "lit", fx_type: p.type, fx_mount: p.mount, fx_picto: p.k, fx_qty_src: "field",
+      fx_method: p.pole ? "pole" : "each", fx_qty_in: p.pole ? "" : String(QD.qty), fx_poles: p.pole ? String(QD.qty) : "", fx_heads: p.pole ? String(QD.heads) : "",
+      fx_led_done: p.led ? "yes" : "", fx_note: note, ...(QD.pos ? {fx_pos: QD.pos} : {}), fx_plan_check: plan && plan.rooms.length ? "added" : ""};
+    calcFixture(f, r); f.updated = now(); await put("fixtures", f); r.updated = now(); await put("main", r);
+    toast(`${QD.room}に「${p.lab.replace("\n", "")}」${p.pole ? `${QD.qty}本×${QD.heads}灯` : `${QD.qty}台`}を追加しました`);
+    QD.picto = ""; QD.qty = 1; QD.other = ""; QD.memo = ""; QD.pos = null;   // 階と部屋名は残す（位置は器具ごとに押し直す）
+    onAdded();
+  };
+}
+/** 施設の画面の略図：押した部屋・位置で調査票を開く */
+async function facLayout(fac, plan, mains){
+  const box = $("#faclay"); if (!box || !plan || !plan.layout) return;
+  const lay = plan.layout, rooms = mains.filter(r => r.rec_type === "room"), fxAll = await all("fixtures");
+  const recorded = new Set(rooms.filter(r => fxAll.some(f => f.parentglobalid === r.globalid && (isField(f) || f.fx_plan_check))).map(r => r.plan_room || r.room_name));
+  const rids = new Set(rooms.map(r => r.globalid)), marks = fxAll.filter(f => rids.has(f.parentglobalid) && f.fx_pos).map(f => f.fx_pos);
+  const keep = {...QD}; QD = {...QD0, fac, zoom: 1}; box.innerHTML = layoutSvg(lay, recorded, marks); QD = keep;
+  $("#laysvg").addEventListener("click", e => {
+    const svg = $("#laysvg"), pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const hit = lay.rooms.filter(r => r.rects.some(([x, y, w, h]) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h))
+      .sort((a, b) => Math.min(...a.rects.map(r => r[2] * r[3])) - Math.min(...b.rects.map(r => r[2] * r[3])))[0];
+    if (!hit) return toast("部屋の中を押してください");
+    QD = {...QD0, fac, room: hit.name, floor: hit.floor || "1F", zoom: 1,
+      pos: {x: Math.round(Math.min(1, Math.max(0, p.x / lay.w)) * 1000) / 1000, y: Math.round(Math.min(1, Math.max(0, p.y / lay.h)) * 1000) / 1000}};
+    QD.scrollQuick = true; location.hash = `#/sheet/${fac}`;
+  });
+}
+/* ---------------- 調査票（紙の調査票と同じ並びで、簡易に記録する） ---------------- */
+/* 1行＝1部屋の1種類の器具。台数・照合・写真だけをその場で記録し、細かい項目は行の「詳しく」から器具の画面で入れる。
+   図面の予定データの行は、触った時点で部屋と器具の記録を作る（部屋の画面で「図面の部屋」を押したのと同じ）。 */
+const SHEET_CHECKS = ["match", "qty_diff", "type_diff", "removed", "led_done", "added"];
+/** 現地で台数を入れた器具か（図面の台数のままなら false。v1.5 以前の記録は、図面の台数がなければ現地の値とみなす） */
+const isField = f => f.fx_qty_src === "field" || (f.fx_qty_src == null && f.plan_qty == null && f.fx_qty_in !== "" && f.fx_qty_in != null) || (f.fx_qty_src == null && f.fx_method !== "each");
+let PLAN_LOCK = Promise.resolve();
+/** 予定データの部屋の記録を作る（同時に2回呼ばれても1件だけ作る） */
+function planRoomCreate(fac, floor, pr){ const p = PLAN_LOCK.then(() => planRoomCreate1(fac, floor, pr)); PLAN_LOCK = p.catch(() => {}); return p; }
+async function planRoomCreate1(fac, floor, pr){
+  const ex = (await all("main")).find(r => r.building === fac && r.floor === floor && r.rec_type === "room" && r.plan_room === pr.name);
+  if (ex) return ex;
+  const n = (await all("main")).filter(r => r.building === fac && r.floor === floor && r.rec_type === "room").length;
+  const o = await newMain(fac, floor, "room");
+  Object.assign(o, {room_no: `${floor}-${String(n + 1).padStart(2, "0")}`, room_name: pr.name, plan_room: pr.name, room_status: ""});
+  await put("main", o);
+  for (const pf of pr.fixtures) {
+    const f = {globalid: uuid(), parentglobalid: o.globalid, created: now(), fx_method: "each", fx_lit: "lit",
+      fx_type: pf.fx_type_guess || "", fx_qty_in: String(pf.qty ?? ""), fx_qty_src: "plan", fx_model: pf.model || "", fx_symbol: pf.symbol || "",
+      plan_symbol: pf.symbol, plan_model: pf.model || "", plan_qty: pf.qty, plan_lamp: pf.lamp || "", plan_certainty: pf.certainty || ""};
+    calcFixture(f, o); await put("fixtures", f);
+  }
+  return o;
+}
+async function viewSheet(fac){
+  setHeader(`調査票 ${facLabel(fac)}`, `#/f/${fac}`);
+  const plan = await getPlan(fac);
+  const rooms = (await all("main")).filter(r => r.building === fac && r.rec_type === "room");
+  const fxAll = await all("fixtures"), mdAll = await all("media");
+  const lines = [];
+  for (const r of rooms) {
+    const fxs = fxAll.filter(f => f.parentglobalid === r.globalid).sort((a, b) => String(a.plan_symbol || a.fx_symbol || "").localeCompare(String(b.plan_symbol || b.fx_symbol || ""), "ja", {numeric: true}));
+    if (!fxs.length) lines.push({floor: r.floor, room: r.room_name || r.room_no, rid: r.globalid});
+    for (const f of fxs) lines.push({floor: r.floor, room: r.room_name || r.room_no, rid: r.globalid, f, photos: mdAll.filter(m => m.parent === f.globalid).length});
+  }
+  const made = new Set(rooms.map(r => `${r.floor}|${r.plan_room}`));
+  if (plan) for (const pr of plan.rooms) {
+    const fl = pr.floor || "1F"; if (made.has(`${fl}|${pr.name}`)) continue;
+    pr.fixtures.forEach((pf, i) => lines.push({floor: fl, room: pr.name, pr, pi: i, pf}));
+  }
+  const pOrd = new Map((plan ? plan.rooms : []).map((r, i) => [`${r.floor || "1F"}|${r.name}`, i]));
+  const ordOf = l => { const r = l.rid && rooms.find(x => x.globalid === l.rid); const k = `${l.floor}|${r ? r.plan_room : l.room}`; return pOrd.has(k) ? pOrd.get(k) : 10000; };
+  lines.forEach((l, i) => { l.o = ordOf(l); l.n = i; });
+  lines.sort((a, b) => floorIdx(a.floor) - floorIdx(b.floor) || a.o - b.o || String(a.room).localeCompare(String(b.room), "ja", {numeric: true}) || a.n - b.n);
+  let sumPlan = 0, sumFound = 0, left = 0;
+  for (const l of lines) { const pq = num(l.f ? l.f.plan_qty : l.pf && l.pf.qty) || 0; sumPlan += pq; if (l.f) { calcFixture(l.f, {}); if (isField(l.f)) sumFound += l.f.fx_qty; else left++; } else if (l.pf) left++; }
+  if (QD.fac !== fac) QD = {...QD0, fac};
+  const recorded = new Set(rooms.filter(r => fxAll.some(f => f.parentglobalid === r.globalid && (isField(f) || f.fx_plan_check))).map(r => r.plan_room || r.room_name));
+  const rids = new Set(rooms.map(r => r.globalid)), marks = fxAll.filter(f => rids.has(f.parentglobalid) && f.fx_pos).map(f => f.fx_pos);
+  let prev = "";
+  const rowsHtml = lines.map((l, i) => {
+    const head = `${l.floor}|${l.room}` !== prev ? (prev = `${l.floor}|${l.room}`, `<tr class="rm"><td colspan="4">${esc(label("floors", l.floor))}　${esc(l.room)}${l.rid ? `　<a href="#/r/${l.rid}" style="font-weight:400;font-size:13px">部屋の画面</a>` : ""}</td></tr>`) : "";
+    if (!l.f && !l.pf) return head + `<tr><td colspan="4" class="note">器具が未登録です。部屋の画面で追加してください。</td></tr>`;
+    const f = l.f || {}, pf = l.pf || {};
+    const sym = f.plan_symbol || f.fx_symbol || pf.symbol || "";
+    const oth = f.fx_type === "OTHER" && /その他：([^。]+)/.exec(f.fx_note || "");
+    const typ = oth ? `その他：${oth[1]}` : f.fx_type ? (M.fixtures.find(x => x.name === f.fx_type) || {}).label || f.fx_type : (pf.model || (M.fixtures.find(x => x.name === pf.fx_type_guess) || {}).label || "");
+    const pq = l.f ? f.plan_qty : pf.qty;
+    const qv = l.f && isField(f) ? (f.fx_method === "each" ? f.fx_qty_in ?? "" : f.fx_qty) : "";
+    const chk = f.fx_plan_check || "";
+    return head + `<tr data-i="${i}" class="fxrow">
+      <td>${pictoOf(f.fx_type || pf.fx_type_guess) ? `<span class="rowpic">${pictoSvg(pictoOf(f.fx_type || pf.fx_type_guess), 26)}</span>` : ""}<b>${esc(sym || "－")}</b>　<small>${esc(typ)}${(f.plan_lamp || pf.lamp) ? `／${esc(f.plan_lamp || pf.lamp)}` : ""}</small></td>
+      <td style="text-align:center;font-size:17px">${pq ?? "－"}</td>
+      <td>${l.f && f.fx_method !== "each" ? `<b>${f.fx_qty}</b> <small>${esc(label("count_methods", f.fx_method))}</small>` : `<div class="mini"><button data-d="-1">−</button><input data-q type="number" inputmode="numeric" value="${esc(qv)}" placeholder="${esc(pq ?? "")}"><button data-d="1">＋</button></div>`}</td>
+      <td><button class="btn sm" data-cam style="min-width:48px;padding:0 6px">📷${l.photos ? `<small>${l.photos}</small>` : ""}</button></td></tr>
+      <tr data-j="${i}"><td colspan="4" style="padding-top:0"><div class="chk">${SHEET_CHECKS.filter(c => plan && plan.rooms.length && (c !== "added" || !pq)).map(c => `<button data-c="${c}" class="${chk === c ? "on" : ""}">${esc(C.sheet_checks[c])}</button>`).join("")}<button data-more style="margin-left:auto">詳しく ›</button></div></td></tr>`;
+  }).join("");
+  app.innerHTML = `
+  <div class="card"><h2>調査票（簡易記録）</h2>
+    ${plan && !plan.layout ? `<div class="warn">この予定データには略図が入っていません。新しい予定データを読み込み直すと、図面から部屋を選べます。</div>` : ""}<p class="note">紙の調査票と同じ並びです。現地の台数と照合を入れ、器具の写真を撮ります。ユニット・照明柱・高さ・可搬型・確度などは「詳しく」で入れます。書き出しのzipに「調査票.csv」が入ります。</p>
+    <div class="calc">図面の予定 ${sumPlan}台／現地で入力 ${sumFound}台／未入力 ${left}行</div>
+    <p class="note">台数の欄の薄い数字は図面の台数です。＋−を押すと図面の台数から始まります。「一致」を押すと図面の台数で確定します。</p></div>
+  ${quickCard([...new Set([...rooms.map(r => r.room_name).filter(Boolean), ...(plan ? plan.rooms.map(r => r.name) : [])])], plan, recorded, marks)}
+  <div class="card" style="padding:8px"><table class="sheet"><thead><tr><th>記号・器具</th><th>図面</th><th>現地台数</th><th>写真</th></tr></thead><tbody>${rowsHtml || `<tr><td colspan="4" class="note">行がありません。図面の予定データを読み込むか、上の「かんたん入力」で部屋と器具を追加してください。</td></tr>`}</tbody></table></div>`;
+  wireQuick(fac, plan, () => route(), recorded, marks);
+  if (QD.scrollQuick) { QD.scrollQuick = false; const pk = $("#qpicto"); if (pk) pk.scrollIntoView({block: "start"}); toast(`${QD.room} を選びました。器具の絵を押してください`); }
+  // 行の記録を用意する（予定データの行は、ここで部屋と器具を作る）
+  const ensure = l => l._p || (l._p = (async () => {
+    if (l.f) return {f: l.f, room: rooms.find(r => r.globalid === l.rid) || await get("main", l.rid)};
+    const o = await planRoomCreate(fac, l.floor, l.pr);
+    const fxs = await byParent("fixtures", o.globalid);
+    const same = fxs.filter(f => f.plan_symbol === l.pf.symbol && f.plan_model === (l.pf.model || ""));
+    const k = l.pr.fixtures.slice(0, l.pi).filter(p => p.symbol === l.pf.symbol && (p.model || "") === (l.pf.model || "")).length;   // 同じ記号が2行あるとき
+    const fx = same[k] || same[0] || fxs[l.pi];
+    l.f = fx; l.rid = o.globalid; return {f: fx, room: o};
+  })());
+  const saveF = async (f, room) => { calcFixture(f, room || {}); f.updated = now(); await put("fixtures", f); const r = room || await get("main", f.parentglobalid); if (r) { r.updated = now(); await put("main", r); } };
+  app.querySelectorAll("tr[data-i]").forEach(tr1 => {
+    const l = lines[+tr1.dataset.i], tr2 = app.querySelector(`tr[data-j="${tr1.dataset.i}"]`), inp = tr1.querySelector("input[data-q]");
+    const tr = {querySelectorAll: q => [...tr1.querySelectorAll(q), ...tr2.querySelectorAll(q)], querySelector: q => tr1.querySelector(q) || tr2.querySelector(q)};
+    const mark = f => tr.querySelectorAll("[data-c]").forEach(b => b.classList.toggle("on", b.dataset.c === f.fx_plan_check));
+    const setQ = async v => {
+      const {f, room} = await ensure(l); f.fx_method = "each";
+      if (v === "") { f.fx_qty_in = String(f.plan_qty ?? ""); f.fx_qty_src = "plan"; if (["match", "qty_diff", "removed"].includes(f.fx_plan_check)) f.fx_plan_check = ""; }
+      else { f.fx_qty_in = String(Math.max(0, v)); f.fx_qty_src = "field"; }
+      await saveF(f, room); mark(f);   // 照合（一致・台数違い・撤去）は calcFixture が自動で決める
+    };
+    tr.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const v = (num(inp.value) ?? (num(l.f ? l.f.plan_qty : l.pf.qty) ?? 0) - (+b.dataset.d)) + (+b.dataset.d); inp.value = Math.max(0, v); setQ(+inp.value); });
+    if (inp) inp.onchange = () => setQ(inp.value === "" ? "" : +inp.value);
+    tr.querySelectorAll("[data-c]").forEach(b => b.onclick = async () => {
+      const {f, room} = await ensure(l); f.fx_plan_check = f.fx_plan_check === b.dataset.c ? "" : b.dataset.c;
+      if (f.fx_plan_check === "match" && inp && num(f.plan_qty) != null) { inp.value = f.plan_qty; f.fx_qty_in = String(f.plan_qty); f.fx_method = "each"; f.fx_qty_src = "field"; }
+      if (f.fx_plan_check === "removed" && inp) { inp.value = 0; f.fx_qty_in = "0"; f.fx_method = "each"; f.fx_qty_src = "field"; }
+      await saveF(f, room); mark(f);
+    });
+    tr.querySelector("[data-cam]").onclick = async () => { const {f} = await ensure(l); openCamera(f.globalid, [["fx_photo", "器具"], ["fx_plate", "銘板"]]); };
+    tr.querySelector("[data-more]").onclick = async () => { const {f} = await ensure(l); location.hash = `#/x/${f.globalid}`; };
+  });
+}
+/** 書き出し用：紙の調査票（Excel）と同じ列名のCSV */
+function sheetCSV(data, plans = {}){
+  const H = ["施設", "階数", "部屋名", "開口(m)", "奥行(m)", "天井高(m)", "点灯時間/日", "点灯日数/年", "記号", "器具タイプ", "ランプ種別", "既設取付", "既存器具型番",
+    "図面の台数", "照合", "数え方", "灯具台数", "1台の灯数", "灯数計", "列・ユニット・柱の内訳", "柱番号", "柱の高さ(m)", "消費電力W", "選定型番(仮)", "LED W", "削減kWh/年",
+    "設置高さ(m)", "設置高さ区分", "高所作業", "可搬型", "LED化済み", "読み取りの確度", "写真枚数", "部屋の状態", "台数の出どころ", "図面上の位置（横%）", "図面上の位置（縦%）", "備考"];
+  const q = v => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const out = [H.join(",")];
+  const pIdx = r => { const p = plans[r.building]; const i = p && r.plan_room ? p.rooms.findIndex(x => (x.floor || "1F") === r.floor && x.name === r.plan_room) : -1; return i < 0 ? 10000 : i; };
+  const rooms = data.main.filter(r => r.rec_type === "room").sort((a, b) => String(a.building).localeCompare(b.building) || floorIdx(a.floor) - floorIdx(b.floor) || pIdx(a) - pIdx(b) || String(a.room_no).localeCompare(String(b.room_no), "ja", {numeric: true}));
+  for (const r of rooms) {
+    const fxs = data.fixtures.filter(f => f.parentglobalid === r.globalid).sort((a, b) => String(a.plan_symbol || a.fx_symbol || "~").localeCompare(String(b.plan_symbol || b.fx_symbol || "~"), "ja", {numeric: true}) || String(a.created).localeCompare(String(b.created)));
+    const base = [facLabel(r.building), label("floors", r.floor), r.room_name || r.room_no, r.width_m, r.depth_m, r.ceil_h_m, r.hours_day, r.days_year];
+    if (!fxs.length) { out.push([...base, ...Array(H.length - base.length - 5).fill(""), label("statuses", r.room_status), "", r.layout_pos ? Math.round(r.layout_pos.x * 100) : "", r.layout_pos ? Math.round(r.layout_pos.y * 100) : "", r.room_issue].map(q).join(",")); continue; }
+    for (const f of fxs) {
+      const brk = f.fx_method === "array" ? `${f.fx_cols || "?"}列×${f.fx_rows || "?"}行` : f.fx_method === "unit" ? `${f.fx_rows_n || "?"}列×${f.fx_units || "?"}ユニット` : f.fx_method === "pole" ? `${f.fx_poles || "?"}本×${f.fx_heads || "?"}灯` : "";
+      const photos = data.media.filter(m => m.parent === f.globalid).length;
+      out.push([...base, f.plan_symbol || f.fx_symbol, (M.fixtures.find(x => x.name === f.fx_type) || {}).label || f.fx_type, label("lamp_kinds", f.fx_lamp_kind) || f.plan_lamp, label("mounts", f.fx_mount), f.fx_model,
+        f.plan_qty, label("plan_checks", f.fx_plan_check), label("count_methods", f.fx_method), f.fx_qty, f.fx_lamps_per || "", f.fx_lamps, brk, f.fx_pole_no, f.fx_pole_h, f.fx_w_old, f.fx_led, f.fx_w_led, f.fx_kwh,
+        f.fx_height_m, label("h_bands", f.fx_hband), label("aerial", f.fx_aerial), label("yn3", f.fx_portable), label("yn3", f.fx_led_done), label("certainty", f.fx_certainty), photos, label("statuses", r.room_status), isField(f) ? "現地" : "図面のまま（未確認）", f.fx_pos ? Math.round(f.fx_pos.x * 100) : "", f.fx_pos ? Math.round(f.fx_pos.y * 100) : "", f.fx_note].map(q).join(","));
+    }
+  }
+  return out.join("\r\n") + "\r\n";
+}
+
 /* ---------------- 書き出し（zip） ---------------- */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -750,7 +1282,7 @@ async function buildData(ms, nameOf){
   for (const f of fx) calcFixture(f, ms.find(r => r.globalid === f.parentglobalid));
   const all_ids = new Set([...ids, ...fx.map(f => f.globalid), ...rp.map(p => p.globalid)]);
   const md = (await all("media")).filter(m => all_ids.has(m.parent)).sort((a, b) => (a.taken_at || "").localeCompare(b.taken_at || ""));
-  const mlist = md.map(m => ({parent: m.parent, question: m.question, file: "media/" + nameOf(m), taken_at: m.taken_at}));
+  const mlist = md.map(m => ({parent: m.parent, question: m.question, file: "media/" + nameOf(m), taken_at: m.taken_at, ...(m.scale ? {scale: m.scale} : {})}));
   const data = {format: "led_gencho_app", version: APP_VERSION, exported_at: now(), reporter: await setting("reporter"), project: await setting("project"),
     main: ms.map(r => ({...r, annual_h: annualHours(r) || null, area_m2: num(r.depth_m) && num(r.width_m) ? +(r.depth_m * r.width_m).toFixed(1) : null})), fixtures: fx, reports: rp, media: mlist};
   return {data, md, mlist};
@@ -779,7 +1311,7 @@ async function viewExport(){
     <p class="note" id="spstate">${spLink ? "設定済み：" + esc(spHost(spLink)) : "未設定（未設定でもzipは作れます）"}</p></div>
   <div class="card"><h2>書き出す範囲</h2>
     <select id="scope"><option value="">すべての施設（${mains.length}件・写真等${media.length}点）</option>${facs.map(f => `<option value="${f}">${esc(facLabel(f))}</option>`).join("")}</select>
-    <p class="note">書き出したzipを、パソコンのClaudeに「LED調査MCPでこのzipを取り込んで」と渡すと、台帳・写真帳・配置図を作れます。zipはスマホの中のデータを消しません。</p>
+    <p class="note">書き出したzipを、パソコンのClaudeに「LED調査MCPでこのzipを取り込んで」と渡すと、台帳・写真帳・配置図を作れます。zipには、紙の調査票と同じ列の「調査票.csv」も入ります（Excelで開けます）。zipはスマホの中のデータを消しません。</p>
     <button class="btn" id="go">zipを作る</button><div id="out" style="margin-top:10px"></div></div>
   <div class="card"><h2>データの保護</h2><button class="btn sub" id="persist">データを消えにくくする（保存の保護を申請）</button>
     <p class="note">iPhoneはホーム画面に追加したアプリとして使ってください。ブラウザのまま使い、長期間開かないと、データが消えることがあります。</p></div>`;
@@ -804,6 +1336,8 @@ async function viewExport(){
     const files = [];
     for (let i = 0; i < md.length; i++) files.push({name: mlist[i].file, data: new Uint8Array(await md[i].blob.arrayBuffer())});
     files.unshift({name: "data.json", data: new TextEncoder().encode(JSON.stringify(data, null, 1))});
+    const plans = {}; for (const b of new Set(data.main.map(r => r.building))) plans[b] = await getPlan(b);
+    files.splice(1, 0, {name: "調査票.csv", data: new TextEncoder().encode("\uFEFF" + sheetCSV(data, plans))});
     const zip = await makeZip(files);
     const fname = `LED現調_${(await setting("project")) || "案件"}_${now().slice(0, 16).replace(/[-:T]/g, "")}.zip`;
     await setting("last_export", now());
@@ -840,6 +1374,7 @@ async function route(){
     else if (h[1] === "p") await viewReport(h[2]);
     else if (h[1] === "s") await viewSite(h[2]);
     else if (h[1] === "export") await viewExport();
+    else if (h[1] === "sheet") await viewSheet(h[2]);
     else await viewHome();
   } catch (e) { app.innerHTML = `<div class="warn">エラー：${esc(e.message || e)}</div>`; console.error(e); }
 }
